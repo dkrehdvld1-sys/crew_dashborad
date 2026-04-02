@@ -1,0 +1,2710 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 유연서 시트지</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #f0eeff;
+    --bg2: #e8e2fd;
+    --bg3: #ede8ff;
+    --card: #ffffff;
+    --border: rgba(127,119,221,0.15);
+    --border2: rgba(127,119,221,0.28);
+    --text: #2e2460;
+    --muted: #7b72b8;
+    --accent: #7f77dd;
+    --accent2: #5a4fcf;
+    --accent-bg: rgba(127,119,221,0.12);
+    --accent-border: rgba(127,119,221,0.35);
+  }
+
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Noto Sans KR', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    position: sticky; top: 0; z-index: 200;
+    background: rgba(240,238,255,0.92);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; height: 58px;
+  }
+  .topbar-logo { font-size: 17px; font-weight: 700; color: var(--accent2); }
+  .topbar-logo span { color: var(--muted); font-weight: 400; font-size: 18px; margin-left: 8px; }
+  .nav-links { display: flex; gap: 2px; }
+  .nav-btn {
+    padding: 8px 18px; border: none; background: transparent;
+    font-family: 'Noto Sans KR', sans-serif; font-size: 17px; font-weight: 500;
+    cursor: pointer; color: var(--muted); border-radius: 8px; transition: all 0.15s;
+  }
+  .nav-btn:hover { color: var(--text); background: rgba(127,119,221,0.1); }
+  .nav-btn.active { color: var(--accent2); background: var(--accent-bg); }
+  .update-dot { font-size: 17px; color: var(--muted); background: var(--bg3); padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border); }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── PAGE 1 ── */
+  .hero {
+    padding: 4rem 2rem 2.5rem; text-align: center;
+    background: radial-gradient(ellipse 60% 40% at 50% 0%, rgba(127,119,221,0.22) 0%, transparent 70%);
+  }
+  .hero-emoji { font-size: 44px; margin-bottom: 1rem; display: block; }
+  .hero-title { font-size: 44px; font-weight: 900; color: var(--text); margin-bottom: 8px; letter-spacing: -0.5px; }
+  .hero-title span { color: var(--accent2); }
+  .hero-sub { font-size: 18px; color: var(--muted); line-height: 1.8; }
+
+  .stat-strip { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; padding: 0 2rem 2rem; max-width: 900px; margin: 0 auto; }
+  .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.2rem; text-align: center; }
+  .stat-val { font-size: 28px; font-weight: 700; color: var(--accent2); }
+  .stat-label { font-size: 17px; color: var(--muted); margin-top: 4px; }
+
+  .section { max-width: 900px; margin: 0 auto; padding: 0 2rem 2rem; }
+  .section-title { font-size: 18px; font-weight: 500; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+
+  .schedule-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap: 10px; margin-bottom: 2rem; }
+  .schedule-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.2rem; display: flex; align-items: flex-start; gap: 12px; }
+  .s-icon { font-size: 28px; flex-shrink: 0; margin-top: 2px; }
+  .s-label { font-size: 18px; color: var(--muted); margin-bottom: 2px; }
+  .s-val { font-size: 18px; font-weight: 500; color: var(--text); }
+
+  .notice-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.2rem; display: flex; flex-direction: column; gap: 10px; }
+  .notice-row { display: flex; align-items: center; gap: 10px; font-size: 17px; color: var(--text); }
+  .notice-row::before { content:''; width:6px; height:6px; border-radius:50%; background:var(--accent); flex-shrink:0; }
+
+  /* ── PAGE 2 ── */
+  .crew-page { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+  .page-header { margin-bottom: 1.5rem; }
+  .page-header h2 { font-size: 28px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .page-header p { font-size: 17px; color: var(--muted); }
+
+  /* 크루 탭 슬라이더 */
+  .crew-tab-wrap {
+    position: relative; display: flex; align-items: center;
+    margin-bottom: 1.5rem; gap: 4px;
+  }
+  .crew-tab-arrow {
+    flex-shrink: 0; width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--card); border: 1px solid var(--border2);
+    border-radius: 8px; cursor: pointer;
+    font-size: 16px; color: var(--muted);
+    transition: all 0.15s; z-index: 1;
+  }
+  .crew-tab-arrow:hover { color: var(--accent2); border-color: var(--accent-border); background: var(--accent-bg); }
+  .crew-tab-arrow:disabled { opacity: 0.25; cursor: default; }
+  .crew-tab-nav {
+    display: flex; overflow-x: auto; gap: 6px; flex: 1;
+    scrollbar-width: none;
+    padding: 4px 2px;
+  }
+  .crew-tab-nav::-webkit-scrollbar { display: none; }
+  .crew-tab-btn {
+    display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+    padding: 8px 14px; font-size: 14px; font-weight: 500;
+    border: 1px solid var(--border); background: var(--card); color: var(--muted);
+    cursor: pointer; font-family: 'Noto Sans KR', sans-serif;
+    border-radius: 10px; transition: all 0.15s; white-space: nowrap;
+  }
+  .crew-tab-btn:hover { color: var(--text); border-color: var(--accent-border); }
+  .crew-tab-btn.on { color: var(--accent2); border-color: var(--accent); background: var(--accent-bg); font-weight: 700; box-shadow: 0 2px 8px rgba(127,119,221,0.15); }
+  .crew-tab-btn .ctb-icon { font-size: 15px; }
+  .crew-tab-btn .ctb-cnt { font-size: 12px; background: var(--bg3); border-radius: 8px; padding: 1px 7px; color: var(--muted); }
+  .crew-tab-btn.on .ctb-cnt { background: rgba(127,119,221,0.15); color: var(--accent2); }
+
+  /* 크루 단일 뷰 */
+  .crew-single { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 1.6rem; }
+  .crew-single-head {
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 1.4rem; padding-bottom: 1.2rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .crew-single-icon { width: 56px; height: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0; }
+  .crew-single-name { font-size: 28px; font-weight: 900; color: var(--text); letter-spacing: -0.3px; }
+  .crew-single-meta { font-size: 17px; color: var(--muted); margin-top: 3px; }
+
+  .leader-section { margin-bottom: 1.2rem; }
+  .leader-section-label { font-size: 17px; font-weight: 600; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10px; }
+  .member-section-label { font-size: 17px; font-weight: 600; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10px; }
+
+  .leader-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .leader-chip { font-size: 10px; font-weight: 700; letter-spacing: 0.05em; padding: 3px 8px; border-radius: 5px; background: var(--accent-bg); color: var(--accent2); border: 1px solid var(--accent-border); flex-shrink:0; }
+
+  /* 하위 호환 (검색 결과 등에 쓰이는 crew-card) */
+  .crew-grid { display: none; }
+  .crew-card { display: none; }
+  .crew-head { display: flex; align-items: center; gap: 12px; }
+  .crew-icon-wrap { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0; }
+  .crew-info .crew-name { font-size: 17px; font-weight: 700; color: var(--text); }
+  .crew-info .crew-cnt { font-size: 18px; color: var(--muted); margin-top: 2px; }
+
+  .member-tags { display: flex; flex-wrap: wrap; gap: 12px; }
+  .mtag {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    width: 100px; padding: 10px 6px 10px;
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 14px; cursor: pointer; transition: all 0.15s; user-select: none;
+    box-shadow: 0 4px 16px rgba(127,119,221,0.14), 0 1px 4px rgba(0,0,0,0.07);
+  }
+  .mtag:hover { border-color: var(--accent-border); background: var(--accent-bg); transform: translateY(-3px); box-shadow: 0 8px 28px rgba(127,119,221,0.24), 0 2px 8px rgba(0,0,0,0.09); }
+  .mtag-avatar {
+    width: 80px; height: 90px; border-radius: 10px;
+    background: var(--bg3); border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 44px; overflow: hidden; flex-shrink: 0;
+  }
+  .mtag:hover .mtag-avatar { border-color: var(--accent-border); }
+  .mtag-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .mtag-name {
+    font-size: 18px; font-weight: 600; color: var(--text);
+    text-align: center; line-height: 1.3; word-break: keep-all;
+    max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .mtag:hover .mtag-name { color: var(--accent2); }
+
+  /* ── PAGE 3 ── */
+  .search-page { max-width: 700px; margin: 0 auto; padding: 2rem; }
+  .search-wrap { position: relative; margin-bottom: 1.5rem; }
+  .search-wrap input { width: 100%; padding: 14px 20px 14px 48px; border: 1px solid var(--border2); border-radius: 12px; background: var(--card); color: var(--text); font-family: 'Noto Sans KR', sans-serif; font-size: 17px; outline: none; transition: border-color 0.15s; }
+  .search-wrap input::placeholder { color: var(--muted); }
+  .search-wrap input:focus { border-color: var(--accent); }
+  .search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 18px; }
+
+  .result-list { display: flex; flex-direction: column; gap: 8px; }
+  .result-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.2rem; display: flex; align-items: center; gap: 14px; cursor: pointer; transition: border-color 0.12s, transform 0.12s; }
+  .result-card:hover { border-color: var(--accent-border); transform: translateY(-1px); }
+  .r-avatar { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .result-name { font-size: 18px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+  .result-name .hl { background: var(--accent); color: #fff; border-radius: 3px; padding: 0 3px; }
+  .result-meta { font-size: 18px; color: var(--muted); }
+  .role-chip { margin-left: 6px; font-size: 10px; padding: 2px 7px; border-radius: 4px; background: var(--accent-bg); color: var(--accent2); vertical-align: middle; }
+  .empty { text-align: center; padding: 3rem; color: var(--muted); font-size: 18px; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 999;
+    background: rgba(46,36,96,0.4);
+    backdrop-filter: blur(8px);
+    align-items: center; justify-content: center; padding: 1rem;
+  }
+  .modal-overlay.open { display: flex; animation: fadeBg 0.2s ease; }
+  @keyframes fadeBg { from { opacity:0; } to { opacity:1; } }
+
+  .profile-card {
+    background: var(--card); border-radius: 24px;
+    width: 100%; max-width: 400px;
+    overflow: hidden;
+    box-shadow: 0 24px 64px rgba(90,79,207,0.22), 0 4px 16px rgba(90,79,207,0.1);
+    animation: cardUp 0.28s cubic-bezier(.22,.68,0,1.15);
+  }
+  @keyframes cardUp { from { transform:translateY(28px);opacity:0; } to { transform:translateY(0);opacity:1; } }
+
+  .profile-banner { height: 120px; position: relative; }
+  .banner-close {
+    position: absolute; top: 12px; right: 14px;
+    width: 32px; height: 32px; border-radius: 50%;
+    border: none; background: rgba(255,255,255,0.28);
+    color: #fff; font-size: 17px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s; z-index: 2;
+  }
+  .banner-close:hover { background: rgba(255,255,255,0.45); }
+
+  .profile-avatar-wrap {
+    position: absolute; bottom: -40px; left: 1.4rem;
+    width: 80px; height: 80px; border-radius: 50%;
+    border: 4px solid #fff;
+    background: var(--bg3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 38px;
+    box-shadow: 0 4px 16px rgba(90,79,207,0.2);
+    overflow: hidden; position: absolute;
+  }
+  .profile-avatar-wrap img { width:100%; height:100%; object-fit:cover; display:block; }
+  .avatar-hover-overlay { display: none; }
+  .avatar-file-input { display: none; }
+  .admin-photo-upload { display: none; }
+  .photo-hint { font-size: 17px; color: var(--muted); text-align: center; margin-top: 4px; }
+
+  .profile-body { padding: 52px 1.4rem 1.6rem; }
+
+  .profile-name-row { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; flex-wrap: wrap; }
+  .profile-name { font-size: 28px; font-weight: 900; color: var(--text); letter-spacing: -0.4px; }
+  .profile-role-badge { font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 5px; background: var(--accent-bg); color: var(--accent2); border: 1px solid var(--accent-border); }
+
+  .profile-crew-line { font-size: 17px; color: var(--muted); margin-bottom: 1.1rem; }
+
+  .profile-desc { font-size: 17px; color: var(--text); line-height: 1.6; margin-bottom: 1.1rem; padding: 10px 12px; background: var(--bg3); border-radius: 10px; }
+
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1.1rem; }
+  .info-cell { background: var(--bg3); border-radius: 10px; padding: 10px 12px; }
+  .info-cell .lbl { font-size: 10px; color: var(--muted); font-weight: 500; letter-spacing: 0.04em; margin-bottom: 3px; }
+  .info-cell .val { font-size: 17px; font-weight: 600; color: var(--text); }
+
+  .divider { height: 1px; background: var(--border); margin: 1rem 0; }
+
+  .link-section { display: flex; flex-direction: column; gap: 7px; }
+  .link-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--bg3);
+    text-decoration: none; color: var(--text);
+    font-size: 17px; font-weight: 500; transition: all 0.12s; cursor: pointer;
+  }
+  .link-row:hover { border-color: var(--accent-border); background: var(--accent-bg); color: var(--accent2); }
+  .link-ic { width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .link-arr { margin-left: auto; color: var(--muted); font-size: 17px; }
+  .no-link { font-size: 18px; color: var(--muted); text-align: center; padding: 10px 0 4px; line-height: 1.7; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    .stat-strip { grid-template-columns: repeat(2,1fr); }
+    .hero-title { font-size: 28px; }
+    .topbar { padding: 0 1rem; }
+    .update-dot { display: none; }
+    .info-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ── 충동서버 배너 (1페이지) ── */
+  .soop-banner {
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(135deg, #ede8ff 0%, #ddd6fc 100%);
+    border: 1px solid rgba(127,119,221,0.3);
+    border-radius: 14px; padding: 1.2rem 1.4rem;
+    cursor: pointer; transition: all 0.15s; gap: 12px;
+  }
+  .soop-banner:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 6px 24px rgba(127,119,221,0.15); }
+  .soop-banner-left { flex: 1; }
+  .soop-badge { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.05em; padding: 3px 9px; border-radius: 5px; background: var(--accent); color: #fff; margin-bottom: 6px; }
+  .soop-banner-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .soop-banner-desc { font-size: 18px; color: var(--muted); line-height: 1.6; }
+  .soop-banner-arrow { font-size: 28px; color: var(--accent2); font-weight: 700; flex-shrink: 0; transition: transform 0.15s; }
+  .soop-banner:hover .soop-banner-arrow { transform: translateX(4px); }
+
+  /* ── 충동서버 탭 강조 ── */
+  .nav-soop { color: var(--accent2) !important; font-weight: 700 !important; }
+  .nav-soop.active { background: linear-gradient(135deg,rgba(127,119,221,0.18),rgba(90,79,207,0.12)) !important; }
+
+  /* ── PAGE 4 충동서버 ── */
+  .soop-hero {
+    background: linear-gradient(135deg, #c8c3f8 0%, #a99ef0 100%);
+    border-radius: 16px; margin-bottom: 1.5rem; overflow: hidden;
+  }
+  .soop-hero-inner { padding: 2rem; text-align: center; }
+  .soop-hero-emoji { font-size: 44px; display: block; margin-bottom: 10px; }
+  .soop-hero-title { font-size: 28px; font-weight: 900; color: #2e2460; margin-bottom: 6px; }
+  .soop-hero-sub { font-size: 17px; color: #5a4fcf; }
+
+  .soop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap: 12px; margin-bottom: 1.5rem; }
+  .soop-info-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.1rem 1.2rem; }
+  .soop-info-title { font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+  .soop-info-rows { display: flex; flex-direction: column; gap: 7px; }
+  .soop-info-row { display: flex; justify-content: space-between; align-items: center; font-size: 17px; }
+  .soop-info-lbl { color: var(--muted); }
+  .soop-info-val { font-weight: 500; color: var(--text); }
+
+  .soop-section-title { font-size: 18px; font-weight: 500; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+
+  .soop-members-wrap { display: flex; flex-direction: column; gap: 12px; margin-bottom: 1.5rem; }
+  .soop-crew-group { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+  .soop-crew-label { display: inline-block; font-size: 17px; font-weight: 700; padding: 3px 10px; border-radius: 6px; border: 1px solid; margin-bottom: 10px; }
+  .soop-member-tags { display: flex; flex-wrap: wrap; gap: 12px; }
+  .soop-mtag {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    width: 100px; padding: 10px 6px 10px;
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 14px; cursor: pointer; transition: all 0.15s;
+    box-shadow: 0 4px 16px rgba(127,119,221,0.14), 0 1px 4px rgba(0,0,0,0.07);
+  }
+  .soop-mtag:hover { border-color: var(--accent-border); background: var(--accent-bg); transform: translateY(-3px); box-shadow: 0 8px 28px rgba(127,119,221,0.24), 0 2px 8px rgba(0,0,0,0.09); }
+  .soop-check-badge { display: none; }
+  .soop-avatar {
+    width: 80px; height: 90px; border-radius: 10px;
+    background: var(--bg3); border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 44px; overflow: hidden; flex-shrink: 0;
+  }
+  .soop-mtag:hover .soop-avatar { border-color: var(--accent-border); }
+  .soop-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .soop-mname {
+    font-size: 18px; font-weight: 600; color: var(--text);
+    text-align: center; line-height: 1.3; word-break: keep-all;
+    max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .soop-mtag:hover .soop-mname { color: var(--accent2); }
+
+  .soop-memo-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 2rem; }
+  .soop-memo { width: 100%; min-height: 160px; padding: 1rem 1.2rem; border: none; outline: none; font-family: 'Noto Sans KR', sans-serif; font-size: 17px; color: var(--text); background: transparent; resize: vertical; line-height: 1.7; }
+  .soop-memo::placeholder { color: var(--muted); }
+
+
+  /* ── 관리자 버튼 ── */
+  .admin-nav-btn {
+    font-size: 17px; font-weight: 600; padding: 5px 12px;
+    border: 1px solid rgba(127,119,221,0.35); border-radius: 8px;
+    background: rgba(127,119,221,0.08); color: var(--accent2);
+    cursor: pointer; font-family: 'Noto Sans KR', sans-serif;
+    transition: all 0.15s; white-space: nowrap;
+  }
+  .admin-nav-btn:hover { background: var(--accent-bg); border-color: var(--accent); }
+
+  /* ── 관리자 모달 오버레이 ── */
+  .admin-overlay {
+    display: none; position: fixed; inset: 0; z-index: 2000;
+    background: rgba(20,16,50,0.55); backdrop-filter: blur(10px);
+    align-items: center; justify-content: center; padding: 1rem;
+  }
+  .admin-overlay.open { display: flex; animation: fadeBg 0.2s ease; }
+
+  /* ── 관리자 패널 전체 ── */
+  .admin-panel {
+    background: var(--card); border-radius: 20px; width: 100%; max-width: 1000px;
+    max-height: 88vh; display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 32px 80px rgba(90,79,207,0.25);
+    animation: cardUp 0.28s cubic-bezier(.22,.68,0,1.15);
+  }
+  .admin-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 1.4rem; border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .admin-header-left { display: flex; align-items: center; gap: 10px; }
+  .admin-lock-icon { width: 34px; height: 34px; border-radius: 8px; background: var(--accent-bg); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .admin-title { font-size: 18px; font-weight: 700; color: var(--text); }
+  .admin-sub { font-size: 18px; color: var(--muted); margin-top: 1px; }
+  .admin-close { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border); background: transparent; cursor: pointer; font-size: 18px; color: var(--muted); transition: all 0.12s; display: flex; align-items: center; justify-content: center; }
+  .admin-close:hover { background: var(--bg3); color: var(--text); }
+
+  /* ── 비밀번호 화면 ── */
+  .admin-login { padding: 2.5rem 1.4rem; text-align: center; }
+  .admin-login-emoji { font-size: 44px; margin-bottom: 1rem; display: block; }
+  .admin-login-title { font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .admin-login-desc { font-size: 17px; color: var(--muted); margin-bottom: 1.5rem; }
+  .admin-pw-wrap { display: flex; gap: 8px; max-width: 280px; margin: 0 auto; }
+  .admin-pw-wrap input {
+    flex: 1; padding: 10px 14px; border: 1px solid var(--border2); border-radius: 10px;
+    font-family: 'Noto Sans KR', sans-serif; font-size: 18px; outline: none;
+    background: var(--bg3); color: var(--text); transition: border-color 0.15s;
+    text-align: center; letter-spacing: 4px;
+  }
+  .admin-pw-wrap input:focus { border-color: var(--accent); }
+  .admin-pw-wrap input.error { border-color: #e24b4a; animation: shake 0.3s ease; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .admin-pw-btn {
+    padding: 10px 18px; border-radius: 10px; border: none;
+    background: var(--accent2); color: #fff; font-family: 'Noto Sans KR', sans-serif;
+    font-size: 17px; font-weight: 600; cursor: pointer; transition: all 0.15s; white-space: nowrap;
+  }
+  .admin-pw-btn:hover { background: var(--accent); }
+  .admin-pw-error { font-size: 18px; color: #e24b4a; margin-top: 10px; min-height: 18px; }
+
+  /* ── 관리자 탭 ── */
+  .admin-tabs { display: flex; gap: 0; padding: 0 1rem; border-bottom: 1px solid var(--border); flex-shrink: 0; overflow-x: auto; scrollbar-width: none; }
+  .admin-tab { padding: 10px 13px; font-size: 13px; font-weight: 500; border: none; background: transparent; color: var(--muted); cursor: pointer; font-family: 'Noto Sans KR', sans-serif; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.12s; white-space: nowrap; flex-shrink: 0; }
+  .admin-tab:hover { color: var(--text); }
+  .admin-tab.active { color: var(--accent2); border-bottom-color: var(--accent); }
+
+  /* ── 관리자 콘텐츠 ── */
+  .admin-body { flex: 1; overflow-y: auto; padding: 1.4rem; }
+
+  .admin-section { margin-bottom: 1.6rem; }
+  .admin-section-title { font-size: 18px; font-weight: 500; color: var(--muted); letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+
+  .admin-field { margin-bottom: 10px; }
+  .admin-field label { font-size: 18px; color: var(--muted); font-weight: 500; display: block; margin-bottom: 5px; }
+  .admin-field input, .admin-field textarea, .admin-field select {
+    width: 100%; padding: 9px 12px; border: 1px solid var(--border2); border-radius: 9px;
+    font-family: 'Noto Sans KR', sans-serif; font-size: 17px; color: var(--text);
+    background: var(--bg3); outline: none; transition: border-color 0.15s;
+  }
+  .admin-field input:focus, .admin-field textarea:focus, .admin-field select:focus { border-color: var(--accent); }
+  .admin-field textarea { min-height: 80px; resize: vertical; line-height: 1.6; }
+
+  .admin-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .admin-btn {
+    padding: 9px 18px; border-radius: 9px; border: none;
+    font-family: 'Noto Sans KR', sans-serif; font-size: 18px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .admin-btn.primary { background: var(--accent2); color: #fff; }
+  .admin-btn.primary:hover { background: var(--accent); }
+  .admin-btn.secondary { background: var(--bg3); color: var(--text); border: 1px solid var(--border2); }
+  .admin-btn.secondary:hover { border-color: var(--accent); color: var(--accent2); }
+  .admin-btn.danger { background: rgba(226,75,74,0.1); color: #a32d2d; border: 1px solid rgba(226,75,74,0.2); }
+  .admin-btn.danger:hover { background: rgba(226,75,74,0.18); }
+  .admin-btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+  .admin-crew-list { display: flex; flex-direction: column; gap: 8px; }
+  .admin-crew-item { background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; }
+  .admin-crew-item .ci-icon { font-size: 18px; flex-shrink: 0; }
+  .admin-crew-item .ci-name { font-size: 17px; font-weight: 600; color: var(--text); flex: 1; }
+  .admin-crew-item .ci-count { font-size: 17px; color: var(--muted); }
+  .admin-crew-item .ci-btn { font-size: 17px; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border2); background: transparent; color: var(--muted); cursor: pointer; font-family: 'Noto Sans KR', sans-serif; transition: all 0.12s; }
+  .admin-crew-item .ci-btn:hover { border-color: var(--accent); color: var(--accent2); }
+
+  .admin-notice { background: rgba(127,119,221,0.08); border: 1px solid rgba(127,119,221,0.2); border-radius: 10px; padding: 10px 14px; font-size: 18px; color: var(--accent2); line-height: 1.6; margin-bottom: 12px; }
+  .admin-save-toast { position: fixed; bottom: 24px; right: 24px; background: #2e2460; color: #fff; font-size: 17px; padding: 10px 18px; border-radius: 10px; z-index: 9999; opacity: 0; transform: translateY(8px); transition: all 0.25s; pointer-events: none; }
+  .admin-save-toast.show { opacity: 1; transform: translateY(0); }
+
+  .admin-stat-strip { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 1rem; }
+  .admin-stat { background: var(--bg3); border-radius: 10px; padding: 12px; text-align: center; }
+  .admin-stat .av { font-size: 28px; font-weight: 700; color: var(--accent2); }
+  .admin-stat .al { font-size: 17px; color: var(--muted); margin-top: 2px; }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── 관리자 충동서버 멤버 카드 ── */
+  .as-crew-header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; border-radius: 10px;
+    background: var(--bg3); border: 1px solid var(--border);
+    cursor: pointer; transition: all 0.15s; user-select: none;
+  }
+  .as-crew-header:hover { border-color: var(--accent-border); background: var(--accent-bg); }
+  .as-crew-header.open { border-color: var(--accent-border); background: var(--accent-bg); border-radius: 10px 10px 0 0; }
+  .as-crew-icon { font-size: 18px; }
+  .as-crew-name { font-size: 17px; font-weight: 700; color: var(--text); flex: 1; }
+  .as-crew-meta { font-size: 17px; color: var(--muted); }
+  .as-crew-arrow { font-size: 18px; color: var(--muted); transition: transform 0.2s; }
+  .as-crew-header.open .as-crew-arrow { transform: rotate(90deg); }
+
+  .as-member-panel {
+    display: none; padding: 12px;
+    border: 1px solid var(--accent-border); border-top: none;
+    border-radius: 0 0 10px 10px;
+    background: var(--card);
+  }
+  .as-member-panel.open { display: block; }
+  .as-member-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .as-member-card {
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    width: 76px; padding: 10px 6px 8px;
+    background: var(--bg3); border: 1.5px solid var(--border);
+    border-radius: 12px; cursor: pointer; transition: all 0.12s; position: relative;
+  }
+  .as-member-card:hover { border-color: var(--accent-border); transform: translateY(-2px); }
+  .as-member-card.selected { border-color: var(--accent); background: var(--accent-bg); }
+  .as-member-card.selected .as-card-name { color: var(--accent2); font-weight: 700; }
+
+  .as-card-avatar {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: var(--card); border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; overflow: hidden; flex-shrink: 0;
+  }
+  .as-member-card.selected .as-card-avatar { border-color: var(--accent); }
+  .as-card-avatar img { width:100%; height:100%; object-fit:cover; display:block; }
+  .as-card-name { font-size: 17px; font-weight: 500; color: var(--muted); text-align: center; word-break: keep-all; }
+
+  .as-card-tags { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; margin-top: 2px; }
+  .as-card-tag {
+    font-size: 9px; font-weight: 600; padding: 1px 5px; border-radius: 4px; line-height: 1.5;
+  }
+
+  /* 이름표 프리셋 태그 색상 */
+  .tag-purple { background:#eeedfe; color:#5a4fcf; border:1px solid #afa9ec; }
+  .tag-blue   { background:#e6f1fb; color:#185fa5; border:1px solid #85b7eb; }
+  .tag-green  { background:#eaf3de; color:#3b6d11; border:1px solid #97c459; }
+  .tag-orange { background:#faeeda; color:#854f0b; border:1px solid #fac775; }
+  .tag-pink   { background:#fbeaf0; color:#993556; border:1px solid #ed93b1; }
+  .tag-gray   { background:#f1efe8; color:#5f5e5a; border:1px solid #b4b2a9; }
+
+  .global-tag-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 18px; font-weight: 600; padding: 4px 10px; border-radius: 6px;
+    cursor: default;
+  }
+  .global-tag-chip .del-tag { cursor: pointer; opacity: 0.6; font-size: 17px; margin-left: 2px; }
+  .global-tag-chip .del-tag:hover { opacity: 1; }
+
+  /* 멤버 이름표 편집 패널 */
+  .as-edit-panel {
+    display: none; margin-top: 10px; padding: 12px;
+    background: var(--bg3); border-radius: 10px; border: 1px solid var(--border);
+  }
+  .as-edit-panel.open { display: block; }
+  .as-edit-title { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+  .as-tag-assign { display: flex; flex-wrap: wrap; gap: 6px; }
+  .as-tag-toggle {
+    font-size: 17px; font-weight: 600; padding: 4px 11px; border-radius: 6px;
+    cursor: pointer; border: 1.5px solid transparent; transition: all 0.12s; opacity: 0.5;
+  }
+  .as-tag-toggle.on { opacity: 1; }
+  .as-edit-save {
+    margin-top: 10px; padding: 7px 16px; border-radius: 8px; border: none;
+    background: var(--accent2); color: #fff; font-family: inherit; font-size: 18px;
+    font-weight: 600; cursor: pointer; transition: background 0.15s;
+  }
+  .as-edit-save:hover { background: var(--accent); }
+
+  /* ── 멤버 편집 카드 ── */
+  .member-edit-card {
+    background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: 14px; padding: 1.1rem 1.2rem; margin-top: 10px;
+  }
+  .mec-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .mec-avatar {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: var(--card); border: 2px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; overflow: hidden; flex-shrink: 0;
+  }
+  .mec-avatar img { width:100%; height:100%; object-fit:cover; }
+  .mec-name { font-size: 17px; font-weight: 700; color: var(--text); }
+  .mec-crew { font-size: 18px; color: var(--muted); margin-top: 2px; }
+  .mec-divider { height: 1px; background: var(--border); margin: 12px 0; }
+  .mec-btn-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  /* 크루 카드 선택 목록 */
+  .crew-select-card {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; border-radius: 12px;
+    background: var(--bg3); border: 1.5px solid var(--border);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .crew-select-card:hover { border-color: var(--accent-border); background: var(--accent-bg); }
+  .crew-select-card.active { border-color: var(--accent); background: var(--accent-bg); }
+  .crew-select-card .csc-icon { font-size: 22px; flex-shrink: 0; }
+  .crew-select-card .csc-name { font-size: 15px; font-weight: 700; color: var(--text); flex: 1; }
+  .crew-select-card .csc-cnt { font-size: 13px; color: var(--muted); }
+  .crew-select-card .csc-arrow { font-size: 16px; color: var(--muted); transition: transform 0.15s; }
+  .crew-select-card:hover .csc-arrow { transform: translateX(3px); color: var(--accent2); }
+
+  /* 멤버 카드 그리드 (관리자용) */
+  .admin-member-card {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    width: 86px; padding: 10px 6px 8px;
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 12px; cursor: pointer; transition: all 0.15s;
+    position: relative;
+  }
+  .admin-member-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(127,119,221,0.15); }
+  .admin-member-card .amc-av {
+    width: 52px; height: 58px; border-radius: 8px;
+    background: var(--bg3); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; overflow: hidden;
+  }
+  .admin-member-card .amc-av img { width:100%; height:100%; object-fit:cover; object-position:top; display:block; }
+  .admin-member-card .amc-name { font-size: 12px; font-weight: 600; color: var(--text); text-align: center; word-break: keep-all; max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .admin-member-card.is-leader .amc-name { color: var(--accent2); }
+
+  .crew-logo-upload {
+    width: 72px; height: 72px; border-radius: 12px;
+    border: 2px dashed var(--border2); background: var(--bg3);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.15s; overflow: hidden; position: relative;
+    flex-shrink: 0;
+  }
+  .crew-logo-upload:hover { border-color: var(--accent); background: var(--accent-bg); }
+  .crew-logo-upload img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .crew-logo-upload .clu-hint { font-size: 10px; color: var(--muted); text-align: center; padding: 4px; line-height: 1.4; }
+  .crew-logo-upload .clu-emoji { font-size: 24px; }
+
+  .update-item-row { display: flex; align-items: center; gap: 8px; }
+  .update-item-row input { flex: 1; }
+  .update-del-btn {
+    flex-shrink: 0; width: 32px; height: 32px; border-radius: 8px;
+    border: 1px solid rgba(226,75,74,0.25); background: rgba(226,75,74,0.08);
+    color: #a32d2d; font-size: 15px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.12s;
+  }
+  .update-del-btn:hover { background: rgba(226,75,74,0.18); border-color: rgba(226,75,74,0.4); }
+
+  .crew-poster {
+    width: 100%; border-radius: 16px;
+    overflow: hidden; margin-bottom: 1.6rem;
+    background: var(--bg3);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  }
+  .crew-poster img {
+    width: 100%; height: auto; display: block;
+    border-radius: 16px;
+  }
+  .crew-poster-upload {
+    display: flex; align-items: center; justify-content: center;
+    height: 120px; border: 2px dashed var(--border2);
+    border-radius: 14px; cursor: pointer; gap: 8px;
+    color: var(--muted); font-size: 14px; transition: all 0.15s;
+    background: var(--bg3); margin-bottom: 1rem;
+  }
+  .crew-poster-upload:hover { border-color: var(--accent); color: var(--accent2); background: var(--accent-bg); }
+
+
+  /* ── 뱃지 딱지 ── */
+  .member-badge-sticker {
+    position: absolute; top: -8px; right: -8px;
+    font-size: 11px; font-weight: 800; letter-spacing: -0.3px;
+    padding: 2px 7px; border-radius: 20px;
+    border: 2px solid; white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    line-height: 1.4; z-index: 2;
+    pointer-events: none;
+  }
+  .soop-mtag { position: relative; }
+  /* 관리자 뱃지 선택 버튼 */
+  .badge-pick-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; font-weight: 700; padding: 5px 11px;
+    border-radius: 20px; border: 2px solid;
+    cursor: pointer; font-family: inherit; transition: all 0.12s;
+    white-space: nowrap;
+  }
+  .badge-pick-btn:hover { transform: scale(1.05); }
+  .badge-pick-btn.active { box-shadow: 0 0 0 3px rgba(127,119,221,0.3); }
+  .badge-none-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; padding: 5px 11px; border-radius: 20px;
+    border: 2px solid var(--border2); background: var(--bg3);
+    color: var(--muted); cursor: pointer; font-family: inherit;
+    transition: all 0.12s;
+  }
+  .badge-none-btn:hover { border-color: var(--accent); color: var(--text); }
+
+  /* ── 크루 업적 ── */
+  .crew-achv-section { margin-bottom: 1.4rem; }
+  .crew-achv-label { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10px; }
+  .crew-achv-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .achv-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border-radius: 20px;
+    font-size: 13px; font-weight: 600;
+    background: linear-gradient(135deg, #fff9e6, #fff3cd);
+    border: 1.5px solid #ffc107; color: #7a5800;
+    box-shadow: 0 2px 6px rgba(255,193,7,0.2);
+  }
+  .achv-chip .achv-icon { font-size: 16px; }
+  .achv-empty { font-size: 13px; color: var(--muted); font-style: italic; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-logo" id="topbar-title">🎮 유연서 시트지</div>
+  <nav class="nav-links">
+    <button class="nav-btn active" onclick="goPage('p1',this)">개요</button>
+    <button class="nav-btn" onclick="goPage('p2',this)">크루 현황</button>
+    <button class="nav-btn" onclick="goPage('p3',this)">멤버 검색</button>
+    <button class="nav-btn nav-soop" onclick="goPage('p4',this)">⚡ 충동서버</button>
+  </nav>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <div class="update-dot">업데이트 4월 1일 02:30</div>
+    <button class="admin-nav-btn" onclick="openAdminPage()">🔒 관리자</button>
+  </div>
+</header>
+
+<!-- PAGE 1 -->
+<div id="p1" class="page active">
+  <div class="hero">
+    <span class="hero-emoji">🎮</span>
+    <h1 class="hero-title" id="hero-title-el">유연서 <span>시트지</span></h1>
+    <p class="hero-sub">제작 : 유연서, 쪼니 &nbsp;|&nbsp; 인원 변동 제보 : 쪼니♡ (kimjony) 로 쪽지<br>이름을 클릭하면 크루원 프로필 카드를 확인할 수 있어요</p>
+  </div>
+  <div class="stat-strip">
+    <div class="stat-card"><div class="stat-val">9</div><div class="stat-label">총 크루 수</div></div>
+    <div class="stat-card"><div class="stat-val">132</div><div class="stat-label">총 멤버 수</div></div>
+    <div class="stat-card"><div class="stat-val">습팸</div><div class="stat-label">최대 크루 (19명)</div></div>
+    <div class="stat-card"><div class="stat-val">4월</div><div class="stat-label">이번 달 일정</div></div>
+  </div>
+  <div class="section">
+    <div class="section-title">크루 일정</div>
+    <div class="schedule-grid">
+      <div class="schedule-item"><span class="s-icon">🕹️</span><div><div class="s-label">4월 1–6일</div><div class="s-val">RPG 충동 서버</div></div></div>
+      <div class="schedule-item"><span class="s-icon">🖥️</span><div><div class="s-label">4월 11–12일</div><div class="s-val">감컴 24시간</div></div></div>
+      <div class="schedule-item"><span class="s-icon">⭐</span><div><div class="s-label">4월 말</div><div class="s-val">로기다 배 스타 크루 대전</div></div></div>
+    </div>
+    <div class="section-title">최근 업데이트</div>
+    <div class="notice-box">
+      <div class="notice-row">충동서버 탭 추가</div>
+      <div class="notice-row">고래 상사 추가</div>
+    </div>
+
+    <div class="section-title" style="margin-top:2rem;">충동서버</div>
+    <div class="soop-banner" onclick="goPageById('p4')">
+      <div class="soop-banner-left">
+        <div class="soop-badge">⚡ NEW</div>
+        <div class="soop-banner-title">RPG 충동 서버</div>
+        <div class="soop-banner-desc">4월 1–6일 진행 · 크루원들의 충동적인 RPG 서버 탐방기<br>참여 멤버, 일정, 규칙 등 상세 정보 확인하기</div>
+      </div>
+      <div class="soop-banner-arrow">→</div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 2 -->
+<div id="p2" class="page">
+  <div class="crew-page">
+    <div class="page-header">
+      <h2>크루 현황</h2>
+      <p>크루 탭을 선택하면 크루원을 확인할 수 있어요 · 이름 클릭 시 프로필 카드 열림</p>
+    </div>
+    <!-- 크루 탭 슬라이더 -->
+    <div class="crew-tab-wrap">
+      <button class="crew-tab-arrow" id="tabArrowL" onclick="slideTab(-1)">‹</button>
+      <div class="crew-tab-nav" id="crewTabNav"></div>
+      <button class="crew-tab-arrow" id="tabArrowR" onclick="slideTab(1)">›</button>
+    </div>
+    <!-- 크루 단일 뷰 -->
+    <div class="crew-single" id="crewSingle"></div>
+  </div>
+</div>
+
+<!-- PAGE 3 -->
+<div id="p3" class="page">
+  <div class="search-page">
+    <div class="page-header">
+      <h2>멤버 검색</h2>
+      <p>닉네임을 입력하고 클릭하면 프로필 카드가 열려요</p>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="닉네임 검색..." oninput="doSearch()" />
+    </div>
+    <div id="searchResult"></div>
+  </div>
+</div>
+
+<!-- PAGE 4 충동서버 -->
+<div id="p4" class="page">
+  <div class="crew-page">
+    <div class="page-header">
+      <h2>⚡ 충동서버</h2>
+      <p>RPG 충동 서버 · 4월 1–6일 운영</p>
+    </div>
+
+    <div class="soop-hero">
+      <div class="soop-hero-inner">
+        <span class="soop-hero-emoji">⚔️</span>
+        <div class="soop-hero-title">RPG 충동 서버</div>
+        <div class="soop-hero-sub">크루원들이 함께하는 충동적인 RPG 모험 · 4월 1일 ~ 6일</div>
+      </div>
+    </div>
+
+    <div class="soop-grid">
+      <div class="soop-info-card">
+        <div class="soop-info-title">📅 일정</div>
+        <div class="soop-info-rows">
+          <div class="soop-info-row"><span class="soop-info-lbl">시작</span><span class="soop-info-val">2025년 4월 1일</span></div>
+          <div class="soop-info-row"><span class="soop-info-lbl">종료</span><span class="soop-info-val">2025년 4월 6일</span></div>
+          <div class="soop-info-row"><span class="soop-info-lbl">기간</span><span class="soop-info-val">총 6일</span></div>
+        </div>
+      </div>
+
+      <div class="soop-info-card">
+        <div class="soop-info-title">ℹ️ 서버 정보</div>
+        <div class="soop-info-rows">
+          <div class="soop-info-row"><span class="soop-info-lbl">서버 종류</span><span class="soop-info-val">RPG 충동 서버</span></div>
+          <div class="soop-info-row"><span class="soop-info-lbl">주최</span><span class="soop-info-val">유연서 크루</span></div>
+          <div class="soop-info-row"><span class="soop-info-lbl">방송</span><span class="soop-info-val">숲(SOOP)</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="soop-section-title">참여 크루원</div>
+    <div class="soop-members-wrap" id="soopMembers">
+      <div class="soop-crew-group">
+        <div class="soop-crew-label" style="color:#5a4fcf;background:rgba(127,119,221,0.12);border-color:rgba(127,119,221,0.3)">🎮 버컴퍼니 <span style="font-weight:400;opacity:0.7;">· 12명</span></div>
+        <div class="soop-member-tags" id="sm-버컴퍼니"></div>
+      </div>
+      <div class="soop-crew-group">
+        <div class="soop-crew-label" style="color:#b84020;background:rgba(216,90,48,0.1);border-color:rgba(216,90,48,0.25)">🎯 홍신소 <span style="font-weight:400;opacity:0.7;">· 12명</span></div>
+        <div class="soop-member-tags" id="sm-홍신소"></div>
+      </div>
+      <div class="soop-crew-group">
+        <div class="soop-crew-label" style="color:#0f6e56;background:rgba(29,158,117,0.1);border-color:rgba(29,158,117,0.25)">📚 지력사무소 <span style="font-weight:400;opacity:0.7;">· 12명</span></div>
+        <div class="soop-member-tags" id="sm-지력사무소"></div>
+      </div>
+      <div class="soop-crew-group">
+        <div class="soop-crew-label" style="color:#185fa5;background:rgba(55,138,221,0.1);border-color:rgba(55,138,221,0.25)">💧 습팸 <span style="font-weight:400;opacity:0.7;">· 12명</span></div>
+        <div class="soop-member-tags" id="sm-습팸"></div>
+      </div>
+      <div class="soop-crew-group">
+        <div class="soop-crew-label" style="color:#854f0b;background:rgba(186,117,23,0.1);border-color:rgba(186,117,23,0.25)">🏆 꾸한성 <span style="font-weight:400;opacity:0.7;">· 12명</span></div>
+        <div class="soop-member-tags" id="sm-꾸한성"></div>
+      </div>
+      <div class="soop-crew-group">
+        <div class="soop-crew-label" style="color:#3b6d11;background:rgba(99,153,34,0.1);border-color:rgba(99,153,34,0.25)">🌿 그린캠프 <span style="font-weight:400;opacity:0.7;">· 12명</span></div>
+        <div class="soop-member-tags" id="sm-그린캠프"></div>
+      </div>
+      <div class="soop-crew-group">
+        <div class="soop-crew-label" style="color:#993556;background:rgba(212,83,126,0.1);border-color:rgba(212,83,126,0.25)">🐾 털즈란 <span style="font-weight:400;opacity:0.7;">· 12명</span></div>
+        <div class="soop-member-tags" id="sm-털즈란"></div>
+      </div>
+      <div class="soop-crew-group">
+        <div class="soop-crew-label" style="color:#5f5e5a;background:rgba(136,135,128,0.12);border-color:rgba(136,135,128,0.25)">🤝 버인협회 <span style="font-weight:400;opacity:0.7;">· 12명</span></div>
+        <div class="soop-member-tags" id="sm-버인협회"></div>
+      </div>
+      <div class="soop-crew-group">
+        <div class="soop-crew-label" style="color:#185fa5;background:rgba(55,138,221,0.1);border-color:rgba(55,138,221,0.25)">🐋 고래상사 <span style="font-weight:400;opacity:0.7;">· 12명</span></div>
+        <div class="soop-member-tags" id="sm-고래상사"></div>
+      </div>
+    </div>
+
+    <div class="soop-section-title" style="margin-top:2rem;">📝 메모 / 규칙</div>
+    <div class="soop-memo-box">
+      <textarea id="soopMemo" class="soop-memo" placeholder="서버 규칙, 공지, 메모 등을 여기에 입력하세요...&#10;(입력 내용은 이 브라우저에 자동 저장돼요)" oninput="saveMemo()"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="overlayClick(event)">
+  <div class="profile-card" id="profileCard">
+    <div class="profile-banner" id="profileBanner">
+      <button class="banner-close" onclick="closeModal()">✕</button>
+      <div class="profile-avatar-wrap" id="profileAvatar"></div>
+    </div>
+    <div class="profile-body">
+      <div class="profile-name-row">
+        <span class="profile-name" id="pName"></span>
+        <span class="profile-role-badge" id="pRole"></span>
+      </div>
+      <div class="profile-crew-line" id="pCrew"></div>
+      <div class="profile-desc" id="pDesc"></div>
+      <div class="info-grid" id="pGrid"></div>
+      <div class="divider"></div>
+      <div class="link-section" id="pLinks"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══ 크루 데이터 ══ */
+let crews = [
+  { name:'버컴퍼니', count:18, leader:'감스트', icon:'🎮',
+    bg:'rgba(127,119,221,0.15)', ac:'#5a4fcf',
+    grad:'linear-gradient(135deg,#c8c3f8 0%,#a99ef0 100%)',
+    members:['유설아','유연서','단츄','따린','해리','바밍','니니','봄세이','설레랑','키이세','망구랑','앨리스얌','차쯔키','사이다','윤이샘','힙비','유키','류채아'] },
+  { name:'홍신소', count:14, leader:'홍타쿠', icon:'🎯',
+    bg:'rgba(216,90,48,0.13)', ac:'#b84020',
+    grad:'linear-gradient(135deg,#f5c4b3 0%,#f0997b 100%)',
+    members:['잠결','따스히','고채린','모야','아눙','죠아써','라율','하비','또야몽','왜냐니','이깨굴','현단아'] },
+  { name:'지력사무소', count:13, leader:'지피티', icon:'📚',
+    bg:'rgba(29,158,117,0.13)', ac:'#0f6e56',
+    grad:'linear-gradient(135deg,#9fe1cb 0%,#5dcaa5 100%)',
+    members:['라무','모나양','싱유','물초코','니니밍','김병살','한아련','김쿼카','목츄리','메루','나몽','린코'] },
+  { name:'습팸', count:19, leader:'가습기', icon:'💧',
+    bg:'rgba(55,138,221,0.13)', ac:'#185fa5',
+    grad:'linear-gradient(135deg,#b5d4f4 0%,#85b7eb 100%)',
+    members:['서라0','습늘빵','하티하티','하루아이','이릴','기찬하','재닌','쥬멩이','잼율이','강분팡','야뿌','쨈도은','단수아','이사호','뽀뽀','체리즈','소연화','피너'] },
+  { name:'꾸한성', count:15, leader:'꾸티뉴', icon:'🏆',
+    bg:'rgba(186,117,23,0.13)', ac:'#854f0b',
+    grad:'linear-gradient(135deg,#fac775 0%,#ef9f27 100%)',
+    members:['야무지','엔쥬','란다','셀키','리카','철쑤','구본좌','영감','난워니','다뮤','딴딴2당','초귀요미','밈먀','바먀'] },
+  { name:'그린캠프', count:16, leader:'로기다', icon:'🌿',
+    bg:'rgba(99,153,34,0.13)', ac:'#3b6d11',
+    grad:'linear-gradient(135deg,#c0dd97 0%,#97c459 100%)',
+    members:['추멘','묭씨','푸마고치','이투','베지','삭비','비비','은초롱','루디딕','찐랑','고미호','코에','아르르','한비','온유일'] },
+  { name:'털즈란', count:12, leader:'박재박', icon:'🐾',
+    bg:'rgba(212,83,126,0.13)', ac:'#993556',
+    grad:'linear-gradient(135deg,#f4c0d1 0%,#ed93b1 100%)',
+    members:['피치','에망','숙희','슈니','홍길순','냥쏘','다시바','예요예요','어쩜냥이','나예','공태연'] },
+  { name:'버인협회', count:13, leader:'조경훈', icon:'🤝',
+    bg:'rgba(136,135,128,0.15)', ac:'#5f5e5a',
+    grad:'linear-gradient(135deg,#d3d1c7 0%,#b4b2a9 100%)',
+    members:['부르','송소미','표우','킹냥이','뀨복','너보링','해솔','아뚱','하루비','유시에','냐냐','비숑'] },
+  { name:'고래상사', count:12, leader:'울산큰고래', icon:'🐋',
+    bg:'rgba(55,138,221,0.12)', ac:'#185fa5',
+    grad:'linear-gradient(135deg,#b5d4f4 0%,#85b7eb 100%)',
+    members:['멜로딩딩','빡쏘','온자두','삐요코','견자희','쏭이','조아라','감자가비','이지수','밀크티냠','김마렌'] },
+];
+
+/* ══ 멤버 프로필 데이터 ══
+   photo  : 프로필 이미지 URL (없으면 emoji 표시)
+   soop   : 숲(SOOP) 검색어
+   youtube: 유튜브 검색어
+   twitter: X(구 트위터) 핸들 (@ 포함)
+   (photo : 프로필 사진은 카드 클릭으로 직접 업로드 가능)
+   platform: 주 방송 플랫폼
+   desc   : 한 줄 소개
+   (이 파일을 공유받은 분이 직접 채워 넣으시면 됩니다!)
+══ */
+const memberInfo = {
+  '감스트':   {emoji:'👑',platform:'숲(SOOP)',soop:'감스트',youtube:'감스트',desc:'버컴퍼니 크루장 · 스트리머'},
+  '유설아':   {emoji:'🎀',platform:'숲(SOOP)',soop:'유설아',youtube:'유설아',desc:'버컴퍼니 멤버 · 스트리머'},
+  '유연서':   {emoji:'🎮',platform:'숲(SOOP)',soop:'유연서',youtube:'유연서',twitter:'@yeonseou',desc:'시트지 제작자 · 스트리머'},
+  '단츄':     {emoji:'🌸',platform:'숲(SOOP)',soop:'단츄',desc:'버컴퍼니 멤버'},
+  '따린':     {emoji:'✨',platform:'숲(SOOP)',soop:'따린',desc:'버컴퍼니 멤버'},
+  '해리':     {emoji:'🌙',platform:'숲(SOOP)',soop:'해리',desc:'버컴퍼니 멤버'},
+  '바밍':     {emoji:'🔥',platform:'숲(SOOP)',soop:'바밍',desc:'버컴퍼니 멤버'},
+  '니니':     {emoji:'🐱',platform:'숲(SOOP)',soop:'니니',desc:'버컴퍼니 멤버'},
+  '봄세이':   {emoji:'🌷',platform:'숲(SOOP)',soop:'봄세이',desc:'버컴퍼니 멤버'},
+  '설레랑':   {emoji:'💜',platform:'숲(SOOP)',desc:'버컴퍼니 멤버'},
+  '키이세':   {emoji:'🎵',platform:'숲(SOOP)',soop:'키이세',desc:'버컴퍼니 멤버'},
+  '망구랑':   {emoji:'🐰',platform:'숲(SOOP)',desc:'버컴퍼니 멤버'},
+  '앨리스얌': {emoji:'🃏',platform:'숲(SOOP)',desc:'버컴퍼니 멤버'},
+  '차쯔키':   {emoji:'🍵',platform:'숲(SOOP)',desc:'버컴퍼니 멤버'},
+  '사이다':   {emoji:'🥤',platform:'숲(SOOP)',soop:'사이다',desc:'버컴퍼니 멤버'},
+  '윤이샘':   {emoji:'📚',platform:'숲(SOOP)',desc:'버컴퍼니 멤버'},
+  '힙비':     {emoji:'🎤',platform:'숲(SOOP)',desc:'버컴퍼니 멤버'},
+  '유키':     {emoji:'❄️',platform:'숲(SOOP)',desc:'버컴퍼니 멤버'},
+  '류채아':   {emoji:'🎨',platform:'숲(SOOP)',desc:'버컴퍼니 멤버'},
+  '홍타쿠':   {emoji:'👑',platform:'숲(SOOP)',soop:'홍타쿠',youtube:'홍타쿠',desc:'홍신소 크루장 · 스트리머'},
+  '잠결':     {emoji:'😴',platform:'숲(SOOP)',desc:'홍신소 멤버'},
+  '따스히':   {emoji:'☀️',platform:'숲(SOOP)',desc:'홍신소 멤버'},
+  '고채린':   {emoji:'🌺',platform:'숲(SOOP)',desc:'홍신소 멤버'},
+  '모야':     {emoji:'🐣',platform:'숲(SOOP)',desc:'홍신소 멤버'},
+  '아눙':     {emoji:'🍀',platform:'숲(SOOP)',desc:'홍신소 멤버'},
+  '죠아써':   {emoji:'✍️',platform:'숲(SOOP)',desc:'홍신소 멤버'},
+  '라율':     {emoji:'🌊',platform:'숲(SOOP)',desc:'홍신소 멤버'},
+  '하비':     {emoji:'🌼',platform:'숲(SOOP)',desc:'홍신소 멤버'},
+  '또야몽':   {emoji:'🍭',platform:'숲(SOOP)',desc:'홍신소 멤버'},
+  '왜냐니':   {emoji:'🐧',platform:'숲(SOOP)',desc:'홍신소 멤버'},
+  '이깨굴':   {emoji:'🦀',platform:'숲(SOOP)',desc:'홍신소 멤버'},
+  '현단아':   {emoji:'🎀',platform:'숲(SOOP)',desc:'홍신소 멤버'},
+  '지피티':   {emoji:'👑',platform:'숲(SOOP)',soop:'지피티',youtube:'지피티',desc:'지력사무소 크루장 · 스트리머'},
+  '라무':     {emoji:'🐏',platform:'숲(SOOP)',desc:'지력사무소 멤버'},
+  '모나양':   {emoji:'🌙',platform:'숲(SOOP)',desc:'지력사무소 멤버'},
+  '싱유':     {emoji:'🎶',platform:'숲(SOOP)',desc:'지력사무소 멤버'},
+  '물초코':   {emoji:'🍫',platform:'숲(SOOP)',desc:'지력사무소 멤버'},
+  '니니밍':   {emoji:'🐱',platform:'숲(SOOP)',desc:'지력사무소 멤버'},
+  '김병살':   {emoji:'⚔️',platform:'숲(SOOP)',desc:'지력사무소 멤버'},
+  '한아련':   {emoji:'🎠',platform:'숲(SOOP)',desc:'지력사무소 멤버'},
+  '김쿼카':   {emoji:'🦫',platform:'숲(SOOP)',desc:'지력사무소 멤버'},
+  '목츄리':   {emoji:'🐦',platform:'숲(SOOP)',desc:'지력사무소 멤버'},
+  '메루':     {emoji:'🌸',platform:'숲(SOOP)',desc:'지력사무소 멤버'},
+  '나몽':     {emoji:'🍑',platform:'숲(SOOP)',desc:'지력사무소 멤버'},
+  '린코':     {emoji:'💐',platform:'숲(SOOP)',desc:'지력사무소 멤버'},
+  '가습기':   {emoji:'👑',platform:'숲(SOOP)',soop:'가습기',youtube:'가습기',desc:'습팸 크루장 · 스트리머'},
+  '서라0':    {emoji:'0️⃣',platform:'숲(SOOP)',desc:'습팸 멤버'},
+  '습늘빵':   {emoji:'🍞',platform:'숲(SOOP)',desc:'습팸 멤버'},
+  '하티하티': {emoji:'🐯',platform:'숲(SOOP)',desc:'습팸 멤버'},
+  '하루아이': {emoji:'☁️',platform:'숲(SOOP)',desc:'습팸 멤버'},
+  '이릴':     {emoji:'🌿',platform:'숲(SOOP)',desc:'습팸 멤버'},
+  '기찬하':   {emoji:'💪',platform:'숲(SOOP)',desc:'습팸 멤버'},
+  '재닌':     {emoji:'🎯',platform:'숲(SOOP)',desc:'습팸 멤버'},
+  '쥬멩이':   {emoji:'🐸',platform:'숲(SOOP)',desc:'습팸 멤버'},
+  '잼율이':   {emoji:'🍓',platform:'숲(SOOP)',desc:'습팸 멤버'},
+  '강분팡':   {emoji:'💥',platform:'숲(SOOP)',desc:'습팸 멤버'},
+  '야뿌':     {emoji:'🌙',platform:'숲(SOOP)',desc:'습팸 멤버'},
+  '쨈도은':   {emoji:'🍇',platform:'숲(SOOP)',desc:'습팸 멤버'},
+  '단수아':   {emoji:'🎀',platform:'숲(SOOP)',desc:'습팸 멤버'},
+  '이사호':   {emoji:'🏄',platform:'숲(SOOP)',desc:'습팸 멤버'},
+  '뽀뽀':     {emoji:'💋',platform:'숲(SOOP)',desc:'습팸 멤버'},
+  '체리즈':   {emoji:'🍒',platform:'숲(SOOP)',desc:'습팸 멤버'},
+  '소연화':   {emoji:'🌸',platform:'숲(SOOP)',desc:'습팸 멤버'},
+  '피너':     {emoji:'🥜',platform:'숲(SOOP)',desc:'습팸 멤버'},
+  '꾸티뉴':  {emoji:'👑',platform:'숲(SOOP)',soop:'꾸티뉴',youtube:'꾸티뉴',desc:'꾸한성 크루장 · 스트리머'},
+  '야무지':   {emoji:'💼',platform:'숲(SOOP)',desc:'꾸한성 멤버'},
+  '엔쥬':     {emoji:'🎮',platform:'숲(SOOP)',desc:'꾸한성 멤버'},
+  '란다':     {emoji:'🌈',platform:'숲(SOOP)',desc:'꾸한성 멤버'},
+  '셀키':     {emoji:'🦭',platform:'숲(SOOP)',desc:'꾸한성 멤버'},
+  '리카':     {emoji:'🦊',platform:'숲(SOOP)',desc:'꾸한성 멤버'},
+  '철쑤':     {emoji:'⚙️',platform:'숲(SOOP)',desc:'꾸한성 멤버'},
+  '구본좌':   {emoji:'🏆',platform:'숲(SOOP)',desc:'꾸한성 멤버'},
+  '영감':     {emoji:'🎩',platform:'숲(SOOP)',desc:'꾸한성 멤버'},
+  '난워니':   {emoji:'🐼',platform:'숲(SOOP)',desc:'꾸한성 멤버'},
+  '다뮤':     {emoji:'🦆',platform:'숲(SOOP)',desc:'꾸한성 멤버'},
+  '딴딴2당':  {emoji:'🎸',platform:'숲(SOOP)',desc:'꾸한성 멤버'},
+  '초귀요미': {emoji:'🌟',platform:'숲(SOOP)',desc:'꾸한성 멤버'},
+  '밈먀':     {emoji:'😺',platform:'숲(SOOP)',desc:'꾸한성 멤버'},
+  '바먀':     {emoji:'🐻',platform:'숲(SOOP)',desc:'꾸한성 멤버'},
+  '로기다':   {emoji:'👑',platform:'숲(SOOP)',soop:'로기다',youtube:'로기다',desc:'그린캠프 크루장 · 스트리머'},
+  '추멘':     {emoji:'🍜',platform:'숲(SOOP)',desc:'그린캠프 멤버'},
+  '묭씨':     {emoji:'🐱',platform:'숲(SOOP)',desc:'그린캠프 멤버'},
+  '푸마고치': {emoji:'🐾',platform:'숲(SOOP)',desc:'그린캠프 멤버'},
+  '이투':     {emoji:'✌️',platform:'숲(SOOP)',desc:'그린캠프 멤버'},
+  '베지':     {emoji:'🥦',platform:'숲(SOOP)',desc:'그린캠프 멤버'},
+  '삭비':     {emoji:'🍀',platform:'숲(SOOP)',desc:'그린캠프 멤버'},
+  '비비':     {emoji:'🎀',platform:'숲(SOOP)',desc:'그린캠프 멤버'},
+  '은초롱':   {emoji:'🕯️',platform:'숲(SOOP)',desc:'그린캠프 멤버'},
+  '루디딕':   {emoji:'🦜',platform:'숲(SOOP)',desc:'그린캠프 멤버'},
+  '찐랑':     {emoji:'🌿',platform:'숲(SOOP)',desc:'그린캠프 멤버'},
+  '고미호':   {emoji:'🦊',platform:'숲(SOOP)',desc:'그린캠프 멤버'},
+  '코에':     {emoji:'🎵',platform:'숲(SOOP)',desc:'그린캠프 멤버'},
+  '아르르':   {emoji:'🐑',platform:'숲(SOOP)',desc:'그린캠프 멤버'},
+  '한비':     {emoji:'☔',platform:'숲(SOOP)',desc:'그린캠프 멤버'},
+  '온유일':   {emoji:'☀️',platform:'숲(SOOP)',desc:'그린캠프 멤버'},
+  '박재박':   {emoji:'👑',platform:'숲(SOOP)',soop:'박재박',youtube:'박재박',desc:'털즈란 크루장 · 스트리머'},
+  '피치':     {emoji:'🍑',platform:'숲(SOOP)',desc:'털즈란 멤버'},
+  '에망':     {emoji:'🌙',platform:'숲(SOOP)',desc:'털즈란 멤버'},
+  '숙희':     {emoji:'🌺',platform:'숲(SOOP)',desc:'털즈란 멤버'},
+  '슈니':     {emoji:'❄️',platform:'숲(SOOP)',desc:'털즈란 멤버'},
+  '홍길순':   {emoji:'🌸',platform:'숲(SOOP)',desc:'털즈란 멤버'},
+  '냥쏘':     {emoji:'🐱',platform:'숲(SOOP)',desc:'털즈란 멤버'},
+  '다시바':   {emoji:'🌊',platform:'숲(SOOP)',desc:'털즈란 멤버'},
+  '예요예요': {emoji:'💬',platform:'숲(SOOP)',desc:'털즈란 멤버'},
+  '어쩜냥이': {emoji:'🐾',platform:'숲(SOOP)',desc:'털즈란 멤버'},
+  '나예':     {emoji:'🌻',platform:'숲(SOOP)',desc:'털즈란 멤버'},
+  '공태연':   {emoji:'🎯',platform:'숲(SOOP)',desc:'털즈란 멤버'},
+  '조경훈':   {emoji:'👑',platform:'숲(SOOP)',soop:'조경훈',youtube:'조경훈',desc:'버인협회 크루장 · 스트리머'},
+  '부르':     {emoji:'🎺',platform:'숲(SOOP)',desc:'버인협회 멤버'},
+  '송소미':   {emoji:'🎤',platform:'숲(SOOP)',desc:'버인협회 멤버'},
+  '표우':     {emoji:'🐻',platform:'숲(SOOP)',desc:'버인협회 멤버'},
+  '킹냥이':   {emoji:'👑',platform:'숲(SOOP)',desc:'버인협회 멤버'},
+  '뀨복':     {emoji:'🐹',platform:'숲(SOOP)',desc:'버인협회 멤버'},
+  '너보링':   {emoji:'😑',platform:'숲(SOOP)',desc:'버인협회 멤버'},
+  '해솔':     {emoji:'🌲',platform:'숲(SOOP)',desc:'버인협회 멤버'},
+  '아뚱':     {emoji:'🐥',platform:'숲(SOOP)',desc:'버인협회 멤버'},
+  '하루비':   {emoji:'☔',platform:'숲(SOOP)',desc:'버인협회 멤버'},
+  '유시에':   {emoji:'🌏',platform:'숲(SOOP)',desc:'버인협회 멤버'},
+  '냐냐':     {emoji:'🐱',platform:'숲(SOOP)',desc:'버인협회 멤버'},
+  '비숑':     {emoji:'🐩',platform:'숲(SOOP)',desc:'버인협회 멤버'},
+  '울산큰고래':{emoji:'🐋',platform:'숲(SOOP)',soop:'울산큰고래',youtube:'울산큰고래',desc:'고래상사 크루장 · 스트리머'},
+  '멜로딩딩': {emoji:'🎵',platform:'숲(SOOP)',desc:'고래상사 멤버'},
+  '빡쏘':     {emoji:'💥',platform:'숲(SOOP)',desc:'고래상사 멤버'},
+  '온자두':   {emoji:'🍑',platform:'숲(SOOP)',desc:'고래상사 멤버'},
+  '삐요코':   {emoji:'🐥',platform:'숲(SOOP)',desc:'고래상사 멤버'},
+  '견자희':   {emoji:'🐕',platform:'숲(SOOP)',desc:'고래상사 멤버'},
+  '쏭이':     {emoji:'🎶',platform:'숲(SOOP)',desc:'고래상사 멤버'},
+  '조아라':   {emoji:'🌷',platform:'숲(SOOP)',desc:'고래상사 멤버'},
+  '감자가비': {emoji:'🥔',platform:'숲(SOOP)',desc:'고래상사 멤버'},
+  '이지수':   {emoji:'💧',platform:'숲(SOOP)',desc:'고래상사 멤버'},
+  '밀크티냠': {emoji:'🧋',platform:'숲(SOOP)',desc:'고래상사 멤버'},
+  '김마렌':   {emoji:'🌸',platform:'숲(SOOP)',desc:'고래상사 인턴 모집 중'},
+};
+
+/* ── 역방향 맵 ── */
+const memberCrew = {};
+crews.forEach(c => {
+  memberCrew[c.leader] = { crew: c, role: 'leader' };
+  c.members.forEach(m => { memberCrew[m] = { crew: c, role: 'member' }; });
+});
+
+/* ══ MODAL ══ */
+function openModal(name) {
+  const mc = memberCrew[name];
+  if (!mc) return;
+  const { crew, role } = mc;
+  const info = memberInfo[name] || { emoji: '🎮', platform: '숲(SOOP)', desc: '크루 멤버' };
+
+  /* 배너 그라디언트 */
+  document.getElementById('profileBanner').style.background = crew.grad;
+
+  /* 아바타 */
+  _currentMember = name;
+  const av = document.getElementById('profileAvatar');
+  const savedPhoto = photoStore[name];
+  const photoSrc = savedPhoto || info.photo || null;
+  av.innerHTML = photoSrc
+    ? `<img src="${photoSrc}" alt="${name}">`
+    : (info.emoji || '🎮');
+
+  /* 이름 / 역할 */
+  document.getElementById('pName').textContent = name;
+  const rb = document.getElementById('pRole');
+  rb.textContent = role === 'leader' ? '👑 크루장' : '멤버';
+
+  /* 소속 */
+  document.getElementById('pCrew').textContent = `${crew.icon} ${crew.name} · 총 ${crew.count}명`;
+
+  /* 소개 */
+  document.getElementById('pDesc').textContent = info.desc || '정보가 없어요';
+
+  /* 인포 그리드 */
+  document.getElementById('pGrid').innerHTML = `
+    <div class="info-cell"><div class="lbl">소속 크루</div><div class="val">${crew.name}</div></div>
+    <div class="info-cell"><div class="lbl">역할</div><div class="val">${role === 'leader' ? '크루장' : '멤버'}</div></div>
+    <div class="info-cell"><div class="lbl">주 방송</div><div class="val">${info.platform || '숲(SOOP)'}</div></div>
+    <div class="info-cell"><div class="lbl">크루 인원</div><div class="val">${crew.count}명</div></div>
+  `;
+
+  /* 링크 */
+  let links = '';
+  if (info.soop) links += `
+    <a class="link-row" href="https://www.sooplive.co.kr/search/result?searchType=bj&searchText=${encodeURIComponent(info.soop)}" target="_blank">
+      <div class="link-ic" style="background:#e8f5e8"><img src="https://www.sooplive.co.kr/favicon.ico" style="width:14px;height:14px;border-radius:3px;" onerror="this.outerHTML='🌲'"></div>
+      <span>숲(SOOP) · ${info.soop}</span>
+      <span class="link-arr">↗</span>
+    </a>`;
+  if (info.youtube) links += `
+    <a class="link-row" href="https://www.youtube.com/results?search_query=${encodeURIComponent(info.youtube)}" target="_blank">
+      <div class="link-ic" style="background:#ffe8e8">📺</div>
+      <span>유튜브 · ${info.youtube}</span>
+      <span class="link-arr">↗</span>
+    </a>`;
+  if (info.twitter) links += `
+    <a class="link-row" href="https://x.com/${info.twitter.replace('@','')}" target="_blank">
+      <div class="link-ic" style="background:#e8f4ff;font-weight:900;font-size:13px;color:#000;">𝕏</div>
+      <span>X · ${info.twitter}</span>
+      <span class="link-arr">↗</span>
+    </a>`;
+  if (!links) links = `<div class="no-link">방송 링크 정보가 없어요<br><span style="font-size:11px;color:var(--muted)">정보 제보는 쪼니♡(kimjony)에게</span></div>`;
+  document.getElementById('pLinks').innerHTML = links;
+
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+/* 사진 업로드 — localStorage에 저장 */
+const photoStore = JSON.parse(localStorage.getItem('yss_photos') || '{}');
+const crewLogoStore = JSON.parse(localStorage.getItem('yss_crew_logos') || '{}');
+const crewAchvStore = JSON.parse(localStorage.getItem('yss_crew_achv') || '{}');
+function getCrewAchvs(name) { return crewAchvStore[name] || []; }
+function saveCrewAchvs(name, arr) { crewAchvStore[name] = arr; localStorage.setItem('yss_crew_achv', JSON.stringify(crewAchvStore)); }
+const crewPosterStore = JSON.parse(localStorage.getItem('yss_crew_posters') || '{}');
+let _currentMember = '';
+
+function onAdminAvatarUpload(e) {
+  const name = document.getElementById('member-select').value;
+  if (!name) return;
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const dataUrl = ev.target.result;
+    photoStore[name] = dataUrl;
+    localStorage.setItem('yss_photos', JSON.stringify(photoStore));
+    // 관리자 편집 카드 아바타 갱신
+    const av = document.getElementById('mec-avatar');
+    if (av) av.innerHTML = `<img src="${dataUrl}" alt="${name}">`;
+    // 충동서버 탭 갱신
+    initSoop();
+    renderAdminSoopCrews();
+    showToast('✓ ' + name + ' 사진이 업로드됐어요');
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function overlayClick(e) { if (e.target === document.getElementById('modalOverlay')) closeModal(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* ══ RENDER ══ */
+let _activeCrewIdx = -1; // -1 = 전체
+
+function slideTab(dir) {
+  const nav = document.getElementById('crewTabNav');
+  if (!nav) return;
+  const amount = 220;
+  const start = nav.scrollLeft;
+  const target = Math.max(0, Math.min(start + dir * amount, nav.scrollWidth - nav.clientWidth));
+  const duration = 280;
+  const startTime = performance.now();
+  function ease(t) { return t < 0.5 ? 2*t*t : -1+(4-2*t)*t; }
+  function step(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    nav.scrollLeft = start + (target - start) * ease(progress);
+    if (progress < 1) requestAnimationFrame(step);
+    else updateTabArrows();
+  }
+  requestAnimationFrame(step);
+}
+
+function updateTabArrows() {
+  const nav = document.getElementById('crewTabNav');
+  const l = document.getElementById('tabArrowL');
+  const r = document.getElementById('tabArrowR');
+  if (!nav || !l || !r) return;
+  l.disabled = nav.scrollLeft <= 2;
+  r.disabled = nav.scrollLeft + nav.clientWidth >= nav.scrollWidth - 2;
+}
+
+function renderCrews(list) {
+  const nav = document.getElementById('crewTabNav');
+  if (!nav) return;
+
+  // 탭 네비: 전체 + 크루별
+  nav.innerHTML =
+    `<button class="crew-tab-btn${_activeCrewIdx === -1 ? ' on' : ''}" onclick="switchCrewTab(-1)">전체<span class="ctb-cnt">${list.reduce((a,c)=>a+c.count,0)}</span></button>` +
+    list.map((c, i) =>
+      `<button class="crew-tab-btn${i === _activeCrewIdx ? ' on' : ''}" onclick="switchCrewTab(${i})"><span class="ctb-icon">${c.icon}</span>${c.name}<span class="ctb-cnt">${c.count}</span></button>`
+    ).join('');
+
+  setTimeout(updateTabArrows, 50);
+
+  const el = document.getElementById('crewSingle');
+  if (!el) return;
+
+  if (_activeCrewIdx === -1) {
+    // 전체: 각 크루를 카드로 세로 쌓기
+    el.style.cssText = 'padding:0;background:transparent;border:none;border-radius:0;box-shadow:none;';
+    el.innerHTML = list.map(c => buildCrewBlock(c, true)).join('');
+  } else {
+    el.style.cssText = 'padding:1.6rem;background:var(--card);border:1px solid var(--border);border-radius:20px;';
+    el.innerHTML = buildCrewBlock(list[_activeCrewIdx], false);
+  }
+}
+
+function buildCrewBlock(c, wrapCard) {
+  const leaderPhoto = photoStore[c.leader];
+  const leaderInfo  = memberInfo[c.leader] || {};
+  const leaderAvatar = leaderPhoto
+    ? `<img src="${leaderPhoto}" alt="${c.leader}">`
+    : (leaderInfo.emoji || '👑');
+
+  const poster = crewPosterStore[c.name];
+  const achvs = getCrewAchvs(c.name);
+  const achvHtml = achvs.length
+    ? achvs.map(a => `<span class="achv-chip"><span class="achv-icon">${a.icon}</span>${a.text}</span>`).join('')
+    : `<span class="achv-empty">아직 업적이 없어요</span>`;
+
+  const inner = `
+    ${!wrapCard && poster ? `<div class="crew-poster"><img src="${poster}" alt="${c.name} 포스터"></div>` : ''}
+    <div class="crew-single-head">
+      <div class="crew-single-icon" style="background:${c.bg};overflow:hidden;padding:0;">${crewLogoStore[c.name] ? `<img src="${crewLogoStore[c.name]}" alt="${c.name}" style="width:100%;height:100%;object-fit:cover;display:block;">` : c.icon}</div>
+      <div>
+        <div class="crew-single-name">${c.name}</div>
+      </div>
+    </div>
+    <div class="crew-achv-section">
+      <div class="crew-achv-label">🏅 크루 업적</div>
+      <div class="crew-achv-list">${achvHtml}</div>
+    </div>
+    <div class="leader-section">
+      <div class="leader-section-label">👑 수장</div>
+      <div class="member-tags">
+        <div class="mtag" onclick="openModal('${c.leader.replace(/'/g,"\'")}')">
+          <div class="mtag-avatar" style="border-color:${c.ac}66;">${leaderAvatar}</div>
+          <div class="mtag-name" style="color:${c.ac};font-weight:700;">${c.leader}</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="member-section-label">멤버 ${c.members.length}명</div>
+      <div class="member-tags">
+        ${c.members.map(m => {
+          const _i = memberInfo[m] || {};
+          const _p = photoStore[m] || _i.photo || null;
+          const _a = _p ? `<img src="${_p}" alt="${m}">` : (_i.emoji || '🎮');
+          return `<div class="mtag" onclick="openModal('${m.replace(/'/g,"\'")}')"><div class="mtag-avatar">${_a}</div><div class="mtag-name">${m}</div></div>`;
+        }).join('')}
+      </div>
+    </div>`;
+
+  return wrapCard
+    ? `<div style="background:var(--card);border:1px solid var(--border);border-radius:20px;padding:1.4rem;margin-bottom:14px;">${inner}</div>`
+    : inner;
+}
+
+function renderCrewSingle(c, list) { renderCrews(list || crews); }
+
+function switchCrewTab(idx) {
+  _activeCrewIdx = idx;
+  renderCrews(crews);
+  // 선택 탭이 보이도록 스크롤
+  setTimeout(() => {
+    const nav = document.getElementById('crewTabNav');
+    const btn = nav && nav.querySelectorAll('.crew-tab-btn')[idx + 1]; // +1 because 전체 is first
+    if (btn) btn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+    updateTabArrows();
+  }, 50);
+}
+
+function filterCrew(name, btn) {
+  const idx = crews.findIndex(c => c.name === name);
+  if (idx !== -1) { _activeCrewIdx = idx; renderCrews(crews); }
+}
+
+function goPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'p3') document.getElementById('searchInput').focus();
+}
+
+function doSearch() {
+  const q = document.getElementById('searchInput').value.trim();
+  const div = document.getElementById('searchResult');
+  if (!q) { div.innerHTML = '<div class="empty">닉네임을 입력해주세요</div>'; return; }
+  const results = [];
+  crews.forEach(c => {
+    if (c.leader.includes(q)) results.push({ crew: c, name: c.leader, role: 'leader' });
+    c.members.forEach(m => { if (m.includes(q)) results.push({ crew: c, name: m, role: 'member' }); });
+  });
+  if (!results.length) { div.innerHTML = `<div class="empty">"${q}"에 해당하는 멤버가 없어요</div>`; return; }
+  const hl = t => t.replace(new RegExp(q, 'g'), `<span class="hl">${q}</span>`);
+  div.innerHTML = `<div class="result-list">${results.map(r => `
+    <div class="result-card" onclick="openModal('${r.name}')">
+      <div class="r-avatar" style="background:${r.crew.bg}">${(memberInfo[r.name]||{}).emoji||r.crew.icon}</div>
+      <div>
+        <div class="result-name">${hl(r.name)}${r.role==='leader'?'<span class="role-chip">크루장</span>':''}</div>
+        <div class="result-meta">${r.crew.name} · ${r.crew.count}명</div>
+      </div>
+      <span style="margin-left:auto;font-size:12px;color:var(--muted)">프로필 보기 ›</span>
+    </div>
+  `).join('')}</div>`;
+}
+
+/* ── 크루 변경사항 localStorage에서 복원 ── */
+(function applyCrewOverrides() {
+  const overrides = JSON.parse(localStorage.getItem('yss_crew_overrides') || '{}');
+  crews.forEach(c => {
+    const ov = overrides[c.name];
+    if (!ov) return;
+    if (ov.leader) c.leader = ov.leader;
+    if (ov.members) c.members = ov.members;
+    c.count = c.members.length + 1;
+  });
+  // memberInfo 덮어쓰기
+  const saved = JSON.parse(localStorage.getItem('yss_memberinfo') || '{}');
+  Object.entries(saved).forEach(([name, info]) => {
+    if (!memberInfo[name]) memberInfo[name] = { emoji: '🎮', platform: '숲(SOOP)' };
+    Object.assign(memberInfo[name], info);
+  });
+  // memberCrew 재구성
+  crews.forEach(c => {
+    memberCrew[c.leader] = { crew: c, role: 'leader' };
+    c.members.forEach(m => { memberCrew[m] = { crew: c, role: 'member' }; });
+  });
+})();
+
+renderCrews(crews);
+doSearch();
+initSoop();
+
+function goPageById(id) {
+  const btn = document.querySelector(`.nav-btn[onclick*="'${id}'"]`);
+  if (btn) goPage(id, btn);
+}
+
+function initSoop() {
+  const participants = (typeof getSoopParticipants === 'function') ? getSoopParticipants() : [];
+  const hasFilter = participants.length > 0;
+
+  crews.forEach(c => {
+    const el = document.getElementById('sm-' + c.name);
+    if (!el) return;
+    const allMembers = [c.leader, ...c.members];
+    // 참여 인원 필터
+    const filtered = hasFilter ? allMembers.filter(m => participants.includes(m)) : allMembers;
+
+    // 크루 그룹 자체를 숨김/표시
+    const groupEl = el.closest('.soop-crew-group');
+    if (groupEl) groupEl.style.display = filtered.length === 0 ? 'none' : '';
+
+    if (filtered.length === 0) { el.innerHTML = ''; return; }
+
+    el.innerHTML = filtered.map(m => {
+      const info = memberInfo[m] || {};
+      const savedPhoto = photoStore[m];
+      const photoSrc = savedPhoto || info.photo || null;
+      const avatarContent = photoSrc
+        ? `<img src="${photoSrc}" alt="${m}">`
+        : (info.emoji || '🎮');
+      return `<div class="soop-mtag" onclick="openModal('${m.replace(/'/g,"\'")}')">
+        <div class="soop-avatar">${avatarContent}</div>
+        <div class="soop-mname">${m === c.leader ? '👑 ' : ''}${m}</div>
+      </div>`;
+    }).join('');
+  });
+
+  // 메모 불러오기
+  const memo = localStorage.getItem('soop_memo') || '';
+  const memoEl = document.getElementById('soopMemo');
+  if (memoEl) memoEl.value = memo;
+}
+
+
+/* ── 뱃지 시스템 ── */
+const BADGES = [
+  { id:'intern',   label:'인턴',     emoji:'🐣', color:'#854f0b', bg:'#faeeda', border:'#fac775' },
+  { id:'newbie',   label:'뉴비',     emoji:'🌱', color:'#3b6d11', bg:'#eaf3de', border:'#97c459' },
+  { id:'pro',      label:'프로',     emoji:'⭐', color:'#5a4fcf', bg:'#eeedfe', border:'#afa9ec' },
+  { id:'legend',   label:'레전드',   emoji:'👑', color:'#854f0b', bg:'#fff3cd', border:'#ffc107' },
+  { id:'streamer', label:'스트리머', emoji:'📡', color:'#185fa5', bg:'#e6f1fb', border:'#85b7eb' },
+  { id:'sub',      label:'서브',     emoji:'🎮', color:'#5f5e5a', bg:'#f1efe8', border:'#b4b2a9' },
+  { id:'guest',    label:'게스트',   emoji:'🎟️', color:'#993556', bg:'#fbeaf0', border:'#ed93b1' },
+  { id:'vip',      label:'VIP',      emoji:'💎', color:'#5a4fcf', bg:'#ede8ff', border:'#7f77dd' },
+];
+function getMemberBadge(name) { return localStorage.getItem('yss_badge_' + name) || ''; }
+function setMemberBadge(name, badgeId) {
+  if (badgeId) localStorage.setItem('yss_badge_' + name, badgeId);
+  else localStorage.removeItem('yss_badge_' + name);
+}
+function getBadge(id) { return BADGES.find(b => b.id === id) || null; }
+
+
+/* ── 뱃지 피커 ── */
+let _badgePickTarget = '', _badgePickCi = -1;
+function openBadgePicker(name, ci) {
+  _badgePickTarget = name;
+  _badgePickCi = ci;
+  const cur = getMemberBadge(name);
+  const overlay = document.getElementById('badgePickerOverlay');
+  document.getElementById('badge-picker-name').textContent = name + ' 딱지 선택';
+  overlay.querySelectorAll('.badge-pick-btn, .badge-none-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.badge === cur);
+  });
+  overlay.style.display = 'flex';
+}
+function closeBadgePicker() {
+  document.getElementById('badgePickerOverlay').style.display = 'none';
+}
+function applyBadge(badgeId) {
+  if (!_badgePickTarget) return;
+  setMemberBadge(_badgePickTarget, badgeId);
+  closeBadgePicker();
+  // 크루 관리에서 호출된 경우 (ci === -1)
+  if (_badgePickCi === -1) {
+    if (_editingCrewName) openCrewEdit(_editingCrewName); // 카드 갱신
+  } else {
+    renderAdminSoopCrews();
+    if (_badgePickCi >= 0) {
+      document.getElementById('asp-'+_badgePickCi).classList.add('open');
+      document.getElementById('ash-'+_badgePickCi).classList.add('open');
+    }
+  }
+  initSoop();
+  showToast('✓ ' + _badgePickTarget + ' 딱지가 저장됐어요');
+}
+
+
+/* ── 크루 업적 ── */
+const ACHV_ICONS = ['🏆','🥇','🥈','🥉','🎖️','🏅','⭐','🌟','💫','🔥','👑','🎯','🎪','🎮','⚔️','🛡️','🗡️','✨','💥','🎉'];
+let _achvDraft = [];
+
+function renderAchvList(items) {
+  const el = document.getElementById('achv-list');
+  if (!el) return;
+  if (!items.length) {
+    el.innerHTML = '<div style="font-size:13px;color:var(--muted);padding:8px 0;">아직 업적이 없어요. + 추가를 눌러보세요!</div>';
+    return;
+  }
+  el.innerHTML = items.map((a, i) => `
+    <div style="display:flex;align-items:center;gap:8px;">
+      <select onchange="updateAchvIcon(${i},this.value)" style="width:60px;padding:7px 4px;border:1px solid var(--border2);border-radius:8px;font-family:inherit;font-size:16px;text-align:center;background:var(--bg3);color:var(--text);outline:none;cursor:pointer;">
+        ${ACHV_ICONS.map(ic => `<option value="${ic}" ${ic===a.icon?'selected':''}>${ic}</option>`).join('')}
+      </select>
+      <input type="text" value="${a.text.replace(/"/g,'&quot;')}" placeholder="업적 내용 입력" oninput="updateAchvText(${i},this.value)"
+        style="flex:1;padding:8px 12px;border:1px solid var(--border2);border-radius:8px;font-family:inherit;font-size:13px;color:var(--text);background:var(--bg3);outline:none;">
+      <button onclick="deleteAchvItem(${i})" style="width:32px;height:32px;border-radius:8px;border:1px solid rgba(226,75,74,0.25);background:rgba(226,75,74,0.08);color:#a32d2d;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;">✕</button>
+    </div>`).join('');
+}
+
+function addAchvItem() {
+  _achvDraft = getCurrentAchvDraft();
+  _achvDraft.push({ icon: '🏆', text: '' });
+  renderAchvList(_achvDraft);
+  document.getElementById('achv-list').lastElementChild.querySelector('input').focus();
+}
+function deleteAchvItem(i) {
+  _achvDraft = getCurrentAchvDraft();
+  _achvDraft.splice(i, 1);
+  renderAchvList(_achvDraft);
+}
+function updateAchvIcon(i, val) {
+  if (_achvDraft[i]) _achvDraft[i].icon = val;
+}
+function updateAchvText(i, val) {
+  if (_achvDraft[i]) _achvDraft[i].text = val;
+}
+function getCurrentAchvDraft() {
+  const el = document.getElementById('achv-list');
+  if (!el) return _achvDraft;
+  const rows = [...el.children].filter(r => r.querySelector('input'));
+  return rows.map(row => ({
+    icon: row.querySelector('select') ? row.querySelector('select').value : '🏆',
+    text: row.querySelector('input') ? row.querySelector('input').value.trim() : ''
+  }));
+}
+function saveAchvs() {
+  if (!_editingCrewName) return;
+  _achvDraft = getCurrentAchvDraft().filter(a => a.text);
+  saveCrewAchvs(_editingCrewName, _achvDraft);
+  renderCrews(crews);
+  renderAchvList(_achvDraft);
+  showToast('✓ ' + _editingCrewName + ' 업적이 저장됐어요');
+}
+
+/* toggleSoopMember 제거됨 - 프로필 카드로 대체 */
+
+function saveMemo() {
+  localStorage.setItem('soop_memo', document.getElementById('soopMemo').value);
+}
+
+/* ══ 관리자 패널 ══ */
+const ADMIN_PW_KEY = 'yss_admin_pw';
+const ADMIN_CFG_KEY = 'yss_admin_cfg';
+
+function getAdminPw() { return localStorage.getItem(ADMIN_PW_KEY) || 'admin1234'; }
+
+function openAdminPage() {
+  document.getElementById('adminOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  // 이미 로그인된 상태면 바로 본문 표시
+  if (sessionStorage.getItem('yss_admin_auth') === '1') {
+    document.getElementById('adminLogin').style.display = 'none';
+    const main = document.getElementById('adminMain');
+    main.style.display = 'flex';
+    loadAdminData();
+  } else {
+    document.getElementById('adminLogin').style.display = 'block';
+    document.getElementById('adminMain').style.display = 'none';
+    document.getElementById('adminPwInput').value = '';
+    document.getElementById('adminPwError').textContent = '';
+    setTimeout(() => document.getElementById('adminPwInput').focus(), 200);
+  }
+}
+
+function closeAdmin() {
+  document.getElementById('adminOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+  // 로그인 상태는 세션이 살아있는 한 유지
+}
+
+function logoutAdmin() {
+  if (!confirm('로그아웃 할까요?')) return;
+  sessionStorage.removeItem('yss_admin_auth');
+  document.getElementById('adminMain').style.display = 'none';
+  document.getElementById('adminLogin').style.display = 'block';
+  document.getElementById('adminPwInput').value = '';
+  document.getElementById('adminPwError').textContent = '';
+}
+function adminOverlayClick(e) { if (e.target === document.getElementById('adminOverlay')) closeAdmin(); }
+
+function checkAdminPw() {
+  const input = document.getElementById('adminPwInput');
+  if (input.value === getAdminPw()) {
+    sessionStorage.setItem('yss_admin_auth', '1');
+    document.getElementById('adminLogin').style.display = 'none';
+    const main = document.getElementById('adminMain');
+    main.style.display = 'flex';
+    loadAdminData();
+  } else {
+    input.classList.add('error');
+    document.getElementById('adminPwError').textContent = '비밀번호가 틀렸어요';
+    setTimeout(() => input.classList.remove('error'), 400);
+  }
+}
+
+function switchAdminTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'tab-crews') { initCrewSelect(); document.getElementById('crew-edit-area').style.display='none'; document.getElementById('member-edit-area').style.display='none'; }
+  if (id === 'tab-soop') { renderTagList(); renderAdminSoopCrews(); }
+  if (id === 'tab-overview') loadOverview();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('saveToast');
+  t.textContent = msg || '✓ 저장됐어요';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+/* ── 현황 탭 ── */
+function loadOverview() {
+  let totalMembers = 0;
+  crews.forEach(c => { totalMembers += c.count; });
+  document.getElementById('ov-crews').textContent = crews.length;
+  document.getElementById('ov-members').textContent = totalMembers;
+
+  let totalChecked = 0;
+  crews.forEach(c => {
+    const s = JSON.parse(localStorage.getItem('soop_' + c.name) || '[]');
+    totalChecked += s.length;
+  });
+  document.getElementById('ov-soop').textContent = totalChecked;
+
+  const list = document.getElementById('ov-crew-list');
+  list.innerHTML = crews.map(c => {
+    const checked = JSON.parse(localStorage.getItem('soop_' + c.name) || '[]').length;
+    return `<div class="admin-crew-item">
+      <span class="ci-icon">${c.icon}</span>
+      <span class="ci-name">${c.name}</span>
+      <span class="ci-count">${c.count}명 · 충동서버 ${checked}명 체크</span>
+    </div>`;
+  }).join('');
+}
+
+/* ── 사이트 정보 ── */
+function loadSiteInfo() {
+  const cfg = JSON.parse(localStorage.getItem(ADMIN_CFG_KEY) || '{}');
+  if (cfg.title) document.getElementById('cfg-title').value = cfg.title;
+  if (cfg.maker) document.getElementById('cfg-maker').value = cfg.maker;
+  if (cfg.report) document.getElementById('cfg-report').value = cfg.report;
+  if (cfg.updatedate) document.getElementById('cfg-updatedate').value = cfg.updatedate;
+  // 업데이트 항목 렌더
+  const items = cfg.updates || (
+    [cfg.update1, cfg.update2, cfg.update3].filter(Boolean).length
+      ? [cfg.update1, cfg.update2, cfg.update3].filter(Boolean)
+      : ['충동서버 탭 추가', '고래 상사 추가']
+  );
+  renderUpdateList(items);
+}
+
+function renderUpdateList(items) {
+  const el = document.getElementById('update-list');
+  if (!el) return;
+  el.innerHTML = items.map((txt, i) => `
+    <div class="update-item-row" id="urow-${i}">
+      <input type="text" value="${txt.replace(/"/g,'&quot;')}" placeholder="업데이트 내용 입력" style="padding:8px 12px;border:1px solid var(--border2);border-radius:8px;font-family:inherit;font-size:13px;color:var(--text);background:var(--bg3);outline:none;">
+      <button class="update-del-btn" onclick="deleteUpdateItem(${i})" title="삭제">✕</button>
+    </div>`).join('');
+}
+
+function addUpdateItem() {
+  const el = document.getElementById('update-list');
+  if (!el) return;
+  const rows = el.querySelectorAll('.update-item-row');
+  const idx = rows.length;
+  const row = document.createElement('div');
+  row.className = 'update-item-row';
+  row.id = 'urow-' + idx;
+  row.innerHTML = `
+    <input type="text" placeholder="업데이트 내용 입력" style="padding:8px 12px;border:1px solid var(--border2);border-radius:8px;font-family:inherit;font-size:13px;color:var(--text);background:var(--bg3);outline:none;flex:1;">
+    <button class="update-del-btn" onclick="deleteUpdateItem(${idx})" title="삭제">✕</button>`;
+  el.appendChild(row);
+  row.querySelector('input').focus();
+}
+
+function deleteUpdateItem(idx) {
+  const items = getUpdateItems();
+  if (items.length <= 1) { showToast('❌ 최소 1개는 있어야 해요'); return; }
+  items.splice(idx, 1);
+  renderUpdateList(items);
+}
+
+function getUpdateItems() {
+  const el = document.getElementById('update-list');
+  if (!el) return [];
+  return [...el.querySelectorAll('.update-item-row input')].map(i => i.value.trim()).filter(Boolean);
+}
+
+function saveSiteInfo() {
+  const cfg = JSON.parse(localStorage.getItem(ADMIN_CFG_KEY) || '{}');
+  cfg.title = document.getElementById('cfg-title').value;
+  cfg.maker = document.getElementById('cfg-maker').value;
+  cfg.report = document.getElementById('cfg-report').value;
+  cfg.updatedate = document.getElementById('cfg-updatedate').value;
+  cfg.updates = getUpdateItems();
+  localStorage.setItem(ADMIN_CFG_KEY, JSON.stringify(cfg));
+
+  // 즉시 반영
+  document.querySelector('.update-dot').textContent = '업데이트 ' + cfg.updatedate;
+  document.querySelector('.hero-sub').innerHTML = `제작 : ${cfg.maker} &nbsp;|&nbsp; 인원 변동 제보 : ${cfg.report}<br>이름을 클릭하면 크루원 프로필 카드를 확인할 수 있어요`;
+  if (cfg.title) applyTitle(cfg.title);
+
+  // 개요 페이지 업데이트 섹션 갱신
+  const noticeBox = document.querySelector('.notice-box');
+  if (noticeBox) {
+    noticeBox.innerHTML = cfg.updates.map(u =>
+      `<div class="notice-row">${u}</div>`
+    ).join('');
+  }
+
+  showToast('✓ 사이트 정보가 저장됐어요');
+}
+
+/* ── 일정 관리 ── */
+function saveSchedule() {
+  const cfg = JSON.parse(localStorage.getItem(ADMIN_CFG_KEY) || '{}');
+  cfg.sch = [
+    { icon: document.getElementById('sch1-icon').value, date: document.getElementById('sch1-date').value, name: document.getElementById('sch1-name').value },
+    { icon: document.getElementById('sch2-icon').value, date: document.getElementById('sch2-date').value, name: document.getElementById('sch2-name').value },
+    { icon: document.getElementById('sch3-icon').value, date: document.getElementById('sch3-date').value, name: document.getElementById('sch3-name').value },
+  ];
+  localStorage.setItem(ADMIN_CFG_KEY, JSON.stringify(cfg));
+
+  const items = document.querySelectorAll('.schedule-item');
+  cfg.sch.forEach((s, i) => {
+    if (!items[i]) return;
+    items[i].querySelector('.s-icon').textContent = s.icon;
+    items[i].querySelector('.s-label').textContent = s.date;
+    items[i].querySelector('.s-val').textContent = s.name;
+  });
+  showToast('✓ 일정이 저장됐어요');
+}
+
+function loadSchedule() {
+  const cfg = JSON.parse(localStorage.getItem(ADMIN_CFG_KEY) || '{}');
+  if (!cfg.sch) return;
+  cfg.sch.forEach((s, i) => {
+    const n = i + 1;
+    document.getElementById('sch'+n+'-icon').value = s.icon;
+    document.getElementById('sch'+n+'-date').value = s.date;
+    document.getElementById('sch'+n+'-name').value = s.name;
+  });
+}
+
+/* ── 크루 관리 ── */
+let _editingCrewName = '';
+
+function initCrewSelect() {
+  // hidden select 호환용
+  const sel = document.getElementById('crew-select');
+  if (sel) {
+    sel.innerHTML = '<option value="">-- 크루를 선택하세요 --</option>';
+    crews.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.name; opt.textContent = c.icon + ' ' + c.name;
+      sel.appendChild(opt);
+    });
+  }
+  renderCrewCardList();
+}
+
+function renderCrewCardList() {
+  const el = document.getElementById('crew-card-list');
+  if (!el) return;
+  el.innerHTML = crews.map(c => `
+    <div class="crew-select-card${_editingCrewName === c.name ? ' active' : ''}" onclick="openCrewEdit('${c.name.replace(/'/g,"\'")}')">
+      <span class="csc-icon">${crewLogoStore[c.name] ? `<img src="${crewLogoStore[c.name]}" style="width:28px;height:28px;border-radius:6px;object-fit:cover;vertical-align:middle;">` : c.icon}</span>
+      <span class="csc-name">${c.name}</span>
+      <span class="csc-cnt">${c.count}명</span>
+      <span class="csc-arrow">›</span>
+    </div>`).join('');
+}
+
+
+
+function onCrewPosterUpload(e) {
+  const crew = crews.find(c => c.name === _editingCrewName);
+  if (!crew) return;
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const dataUrl = ev.target.result;
+    crewPosterStore[crew.name] = dataUrl;
+    localStorage.setItem('yss_crew_posters', JSON.stringify(crewPosterStore));
+    // 미리보기 갱신
+    const posterWrap = document.getElementById('crew-poster-preview-wrap');
+    if (posterWrap) {
+      posterWrap.innerHTML = `<div style="position:relative;border-radius:10px;overflow:hidden;">
+        <img src="${dataUrl}" alt="포스터" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;display:block;">
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 0.15s;background:rgba(0,0,0,0.3);border-radius:10px;cursor:pointer;" onmouseenter="this.style.opacity=1" onmouseleave="this.style.opacity=0" onclick="document.getElementById('crewPosterInput').click()">
+          <span style="color:#fff;font-size:14px;">📋 변경</span>
+        </div>
+      </div>`;
+    }
+    renderCrews(crews);
+    showToast('✓ ' + crew.name + ' 포스터가 업로드됐어요');
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+
+function resetCrewPoster() {
+  const crew = crews.find(c => c.name === _editingCrewName);
+  if (!crew) return;
+  if (!confirm(crew.name + ' 포스터를 삭제할까요?')) return;
+  delete crewPosterStore[crew.name];
+  localStorage.setItem('yss_crew_posters', JSON.stringify(crewPosterStore));
+  const posterWrap = document.getElementById('crew-poster-preview-wrap');
+  if (posterWrap) posterWrap.innerHTML = `<div class="crew-poster-upload" onclick="document.getElementById('crewPosterInput').click()">📋 클릭해서 포스터 업로드</div>`;
+  renderCrews(crews);
+  showToast('✓ 포스터가 삭제됐어요');
+}
+
+function onCrewLogoUpload(e) {
+  const crew = crews.find(c => c.name === _editingCrewName);
+  if (!crew) return;
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const dataUrl = ev.target.result;
+    crewLogoStore[crew.name] = dataUrl;
+    localStorage.setItem('yss_crew_logos', JSON.stringify(crewLogoStore));
+    // 미리보기 갱신
+    document.getElementById('crew-logo-preview').innerHTML = `<img src="${dataUrl}" alt="${crew.name}">`;
+    // 현황판/탭 갱신
+    renderCrews(crews);
+    initCrewSelect();
+    showToast('✓ ' + crew.name + ' 로고가 업로드됐어요');
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+
+function resetCrewLogo() {
+  const crew = crews.find(c => c.name === _editingCrewName);
+  if (!crew) return;
+  if (!confirm(crew.name + ' 로고를 이모지로 초기화할까요?')) return;
+  delete crewLogoStore[crew.name];
+  localStorage.setItem('yss_crew_logos', JSON.stringify(crewLogoStore));
+  document.getElementById('crew-logo-preview').innerHTML =
+    `<span class="clu-emoji">${crew.icon}</span><span class="clu-hint">클릭해서<br>업로드</span>`;
+  renderCrews(crews);
+  initCrewSelect();
+  showToast('✓ 로고가 초기화됐어요');
+}
+
+function openCrewEdit(crewName) {
+  _editingCrewName = crewName;
+  const crew = crews.find(c => c.name === crewName);
+  if (!crew) return;
+
+  // 크루 편집 필드 채우기
+  document.getElementById('edit-crew-name').value = crew.name;
+  document.getElementById('edit-crew-count').value = crew.count;
+  document.getElementById('crew-edit-title').textContent = crew.name + ' 수정';
+  // 로고 미리보기
+  const logoPreview = document.getElementById('crew-logo-preview');
+  const savedLogo = crewLogoStore[crew.name];
+  if (savedLogo) {
+    logoPreview.innerHTML = `<img src="${savedLogo}" alt="${crew.name}">`;
+  } else {
+    logoPreview.innerHTML = `<span class="clu-emoji">${crew.icon}</span><span class="clu-hint">클릭해서<br>업로드</span>`;
+  }
+  // 포스터 미리보기
+  const posterWrap = document.getElementById('crew-poster-preview-wrap');
+  const savedPoster = crewPosterStore[crew.name];
+  if (posterWrap) {
+    if (savedPoster) {
+      posterWrap.innerHTML = `<div style="position:relative;border-radius:10px;overflow:hidden;">
+        <img src="${savedPoster}" alt="포스터" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;display:block;">
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 0.15s;background:rgba(0,0,0,0.3);border-radius:10px;cursor:pointer;" onmouseenter="this.style.opacity=1" onmouseleave="this.style.opacity=0" onclick="document.getElementById('crewPosterInput').click()">
+          <span style="color:#fff;font-size:14px;">📋 변경</span>
+        </div>
+      </div>`;
+    } else {
+      posterWrap.innerHTML = `<div class="crew-poster-upload" onclick="document.getElementById('crewPosterInput').click()">📋 클릭해서 포스터 업로드</div>`;
+    }
+  }
+
+  // 멤버 카드 렌더
+  const grid = document.getElementById('crew-member-cards');
+  const all = [crew.leader, ...crew.members];
+  grid.innerHTML = all.map(m => {
+    const info = memberInfo[m] || {};
+    const photo = photoStore[m] || info.photo || null;
+    const av = photo ? `<img src="${photo}" alt="${m}">` : (info.emoji || '🎮');
+    const isLeader = m === crew.leader;
+    return `<div class="admin-member-card${isLeader ? ' is-leader' : ''}" onclick="openMemberEdit('${crewName.replace(/'/g,"\'")}','${m.replace(/'/g,"\'")}')">
+      <div class="amc-av">${av}</div>
+      <div class="amc-name">${isLeader ? '👑 ' : ''}${m}</div>
+    </div>`;
+  }).join('');
+
+  // 업적 섹션 표시 및 렌더
+  const achvSec = document.getElementById('achv-section');
+  if (achvSec) achvSec.style.display = 'block';
+  _achvDraft = [...getCrewAchvs(crewName)];
+  renderAchvList(_achvDraft);
+
+  // 멤버 편집 숨기고 크루 편집 표시
+  document.getElementById('member-edit-area').style.display = 'none';
+  document.getElementById('crew-edit-area').style.display = 'block';
+  renderCrewCardList();
+
+  // hidden select 동기화
+  const sel = document.getElementById('crew-select');
+  if (sel) sel.value = crewName;
+}
+
+function closeCrewEdit() {
+  _editingCrewName = '';
+  document.getElementById('crew-edit-area').style.display = 'none';
+  document.getElementById('member-edit-area').style.display = 'none';
+  const achvSec = document.getElementById('achv-section');
+  if (achvSec) achvSec.style.display = 'none';
+  renderCrewCardList();
+}
+
+function saveCrewInfo() {
+  const crew = crews.find(c => c.name === _editingCrewName);
+  if (!crew) return;
+  const newName = document.getElementById('edit-crew-name').value.trim();
+  if (!newName) { showToast('❌ 크루명을 입력해주세요'); return; }
+
+  const oldName = crew.name;
+  // 로고 사진이 있으면 크루명 변경 시 이동
+  if (newName !== oldName && crewLogoStore[oldName]) {
+    crewLogoStore[newName] = crewLogoStore[oldName];
+    delete crewLogoStore[oldName];
+    localStorage.setItem('yss_crew_logos', JSON.stringify(crewLogoStore));
+  }
+  crew.name = newName;
+
+  // memberCrew 재구성
+  rebuildMemberCrew();
+  saveCrewOverrides();
+
+  // 충동서버 참여 인원 크루명 변경은 내부적으로 멤버 이름 기반이므로 불필요
+
+  _editingCrewName = newName;
+  renderCrews(crews);
+  initCrewSelect();
+  openCrewEdit(newName);
+  showToast('✓ ' + newName + ' 크루 정보가 저장됐어요');
+}
+
+function openMemberEdit(crewName, memberName) {
+  // hidden select 동기화
+  const csel = document.getElementById('crew-select');
+  if (csel) csel.value = crewName;
+  const msel = document.getElementById('member-select');
+  if (msel) {
+    // 옵션 채우기
+    msel.innerHTML = '<option value="">-</option>';
+    const crew = crews.find(c => c.name === crewName);
+    if (crew) {
+      [crew.leader, ...crew.members].forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m; opt.textContent = m;
+        msel.appendChild(opt);
+      });
+    }
+    msel.value = memberName;
+  }
+  // 멤버 정보 로드
+  _loadMemberEditFields(crewName, memberName);
+}
+
+function closeMemberEdit() {
+  document.getElementById('member-edit-area').style.display = 'none';
+  if (_editingCrewName) openCrewEdit(_editingCrewName);
+}
+
+function _loadMemberEditFields(crewName, memberName) {
+  const crew = crews.find(c => c.name === crewName);
+  const info = memberInfo[memberName] || {};
+  const savedPhoto = photoStore[memberName];
+  const photoSrc = savedPhoto || info.photo || null;
+
+  const av = document.getElementById('mec-avatar');
+  av.innerHTML = photoSrc ? `<img src="${photoSrc}" alt="${memberName}">` : (info.emoji || '🎮');
+
+  document.getElementById('mec-name-display').textContent = memberName;
+  document.getElementById('mec-crew-display').textContent = crew ? `${crew.icon} ${crew.name} · ${memberName === crew.leader ? '👑 크루장' : '멤버'}` : '';
+  document.getElementById('member-edit-title').textContent = memberName + ' 수정';
+  document.getElementById('edit-name').value = memberName;
+  document.getElementById('edit-soop').value = info.soop || '';
+  document.getElementById('edit-youtube').value = info.youtube || '';
+  document.getElementById('edit-desc').value = info.desc || '';
+  document.getElementById('edit-twitter').value = info.twitter || '';
+
+  document.getElementById('crew-edit-area').style.display = 'none';
+  document.getElementById('member-edit-area').style.display = 'block';
+}
+
+function loadCrewMembers() {
+  const crewName = document.getElementById('crew-select').value;
+  if (crewName) openCrewEdit(crewName);
+}
+
+function loadMemberInfo() {
+  const name = document.getElementById('member-select').value;
+  const crewName = document.getElementById('crew-select').value;
+  if (name && crewName) _loadMemberEditFields(crewName, name);
+}
+
+function saveMemberInfo() {
+  const oldName = document.getElementById('member-select').value;
+  if (!oldName) return;
+  const newName = document.getElementById('edit-name').value.trim();
+  if (!newName) { showToast('❌ 닉네임을 입력해주세요'); return; }
+
+  const crewName = document.getElementById('crew-select').value || _editingCrewName;
+  const crew = crews.find(c => c.name === crewName);
+
+  // ── 이름 변경 처리 ──
+  if (newName !== oldName) {
+    // crews 배열 내 이름 변경
+    if (crew) {
+      if (crew.leader === oldName) crew.leader = newName;
+      else {
+        const idx = crew.members.indexOf(oldName);
+        if (idx !== -1) crew.members[idx] = newName;
+      }
+    }
+    // memberInfo 이동
+    memberInfo[newName] = memberInfo[oldName] || { emoji: '🎮', platform: '숲(SOOP)' };
+    delete memberInfo[oldName];
+    // memberCrew 재구성
+    rebuildMemberCrew();
+    // localStorage 이동
+    const saved = JSON.parse(localStorage.getItem('yss_memberinfo') || '{}');
+    if (saved[oldName]) { saved[newName] = saved[oldName]; delete saved[oldName]; }
+    localStorage.setItem('yss_memberinfo', JSON.stringify(saved));
+    // 사진 이동
+    if (photoStore[oldName]) { photoStore[newName] = photoStore[oldName]; delete photoStore[oldName]; localStorage.setItem('yss_photos', JSON.stringify(photoStore)); }
+    // 충동서버 참여 인원 이름 업데이트
+    const parts = getSoopParticipants();
+    const pi = parts.indexOf(oldName);
+    if (pi !== -1) { parts[pi] = newName; setSoopParticipants(parts); }
+  }
+
+  // ── 정보 저장 ──
+  if (!memberInfo[newName]) memberInfo[newName] = { emoji: '🎮', platform: '숲(SOOP)' };
+  memberInfo[newName].soop    = document.getElementById('edit-soop').value;
+  memberInfo[newName].youtube = document.getElementById('edit-youtube').value;
+  memberInfo[newName].desc    = document.getElementById('edit-desc').value;
+  memberInfo[newName].twitter = document.getElementById('edit-twitter').value;
+
+  const saved2 = JSON.parse(localStorage.getItem('yss_memberinfo') || '{}');
+  saved2[newName] = { soop: memberInfo[newName].soop, youtube: memberInfo[newName].youtube, desc: memberInfo[newName].desc, twitter: memberInfo[newName].twitter };
+  localStorage.setItem('yss_memberinfo', JSON.stringify(saved2));
+
+  // 크루 변경사항 영구 저장 (이름 바뀐 경우)
+  if (newName !== oldName) saveCrewOverrides();
+
+  // ── UI 새로고침 ──
+  renderCrews(crews);
+  initSoop();
+  initCrewSelect();
+  if (_editingCrewName) openMemberEdit(_editingCrewName, newName);
+
+  showToast('✓ ' + (newName !== oldName ? oldName + ' → ' + newName + ' 저장됐어요' : newName + ' 정보가 저장됐어요'));
+}
+
+function deleteMember() {
+  const name = document.getElementById('member-select').value;
+  if (!name) return;
+  const crewName = document.getElementById('crew-select').value;
+  const crew = crews.find(c => c.name === crewName);
+  if (!crew) return;
+
+  if (crew.leader === name) {
+    alert('크루장은 삭제할 수 없어요. 먼저 크루장을 변경해주세요.');
+    return;
+  }
+  if (!confirm(`"${name}" 을(를) ${crew.name}에서 삭제할까요?
+삭제 후에는 되돌릴 수 없어요.`)) return;
+
+  // crews에서 제거
+  const idx = crew.members.indexOf(name);
+  if (idx !== -1) { crew.members.splice(idx, 1); crew.count = crew.members.length + 1; }
+
+  // memberInfo, memberCrew, photoStore, localStorage 정리
+  delete memberInfo[name];
+  rebuildMemberCrew();
+  delete photoStore[name];
+  localStorage.setItem('yss_photos', JSON.stringify(photoStore));
+
+  const saved = JSON.parse(localStorage.getItem('yss_memberinfo') || '{}');
+  delete saved[name];
+  localStorage.setItem('yss_memberinfo', JSON.stringify(saved));
+
+  // 충동서버 참여 인원에서도 제거
+  const parts = getSoopParticipants().filter(m => m !== name);
+  setSoopParticipants(parts);
+
+  // 크루 변경사항 영구 저장
+  saveCrewOverrides();
+
+  // UI 새로고침
+  renderCrews(crews);
+  initSoop();
+  initCrewSelect();
+  document.getElementById('member-edit-area').style.display = 'none';
+  if (_editingCrewName) openCrewEdit(_editingCrewName);
+
+  showToast('✓ ' + name + ' 이(가) 삭제됐어요');
+}
+
+function rebuildMemberCrew() {
+  Object.keys(memberCrew).forEach(k => delete memberCrew[k]);
+  crews.forEach(c => {
+    memberCrew[c.leader] = { crew: c, role: 'leader' };
+    c.members.forEach(m => { memberCrew[m] = { crew: c, role: 'member' }; });
+  });
+}
+
+function saveCrewOverrides() {
+  const overrides = {};
+  crews.forEach(c => {
+    overrides[c.name] = { leader: c.leader, members: [...c.members] };
+  });
+  localStorage.setItem('yss_crew_overrides', JSON.stringify(overrides));
+}
+
+function resetMemberPhoto() {
+  const name = document.getElementById('member-select').value;
+  if (!name) return;
+  if (!confirm(name + '의 프로필 사진을 초기화할까요?')) return;
+  delete photoStore[name];
+  localStorage.setItem('yss_photos', JSON.stringify(photoStore));
+  const av = document.getElementById('mec-avatar');
+  const info = memberInfo[name] || {};
+  if (av) av.innerHTML = info.emoji || '🎮';
+  initSoop();
+  renderAdminSoopCrews();
+  showToast('✓ ' + name + ' 사진이 초기화됐어요');
+}
+
+/* ── 충동서버 관리 ── */
+function saveSoopInfo() {
+  const cfg = JSON.parse(localStorage.getItem(ADMIN_CFG_KEY) || '{}');
+  cfg.soopTitle = document.getElementById('soop-title').value;
+  cfg.soopStart = document.getElementById('soop-start').value;
+  cfg.soopEnd = document.getElementById('soop-end').value;
+  cfg.soopDesc = document.getElementById('soop-desc').value;
+  localStorage.setItem(ADMIN_CFG_KEY, JSON.stringify(cfg));
+
+  // 페이지에 즉시 반영
+  const heroTitle = document.querySelector('.soop-hero-title');
+  const heroSub = document.querySelector('.soop-hero-sub');
+  if (heroTitle) heroTitle.textContent = cfg.soopTitle;
+  if (heroSub) heroSub.textContent = cfg.soopDesc;
+  const rows = document.querySelectorAll('.soop-info-val');
+  if (rows[0]) rows[0].textContent = cfg.soopStart;
+  if (rows[1]) rows[1].textContent = cfg.soopEnd;
+  showToast('✓ 충동서버 정보가 저장됐어요');
+}
+
+/* ── 태그 시스템 ── */
+const TAG_COLORS = { purple:'tag-purple', blue:'tag-blue', green:'tag-green', orange:'tag-orange', pink:'tag-pink', gray:'tag-gray' };
+function getGlobalTags() { return JSON.parse(localStorage.getItem('yss_global_tags') || '[]'); }
+function saveGlobalTags(tags) { localStorage.setItem('yss_global_tags', JSON.stringify(tags)); }
+function getMemberTags(name) { return JSON.parse(localStorage.getItem('yss_mtag_' + name) || '[]'); }
+function saveMemberTags(name, tags) { localStorage.setItem('yss_mtag_' + name, JSON.stringify(tags)); }
+
+function addTag() {
+  const input = document.getElementById('tag-input');
+  const colorKey = document.getElementById('tag-color-select').value;
+  const label = input.value.trim();
+  if (!label) return;
+  const tags = getGlobalTags();
+  if (tags.find(t => t.label === label)) { input.value=''; return; }
+  tags.push({ label, color: colorKey });
+  saveGlobalTags(tags);
+  input.value = '';
+  renderTagList();
+  renderAdminSoopCrews();
+}
+
+function removeTag(label) {
+  let tags = getGlobalTags().filter(t => t.label !== label);
+  saveGlobalTags(tags);
+  // 모든 멤버에서도 해당 태그 제거
+  const allMembers = [];
+  crews.forEach(c => { allMembers.push(c.leader); c.members.forEach(m => allMembers.push(m)); });
+  allMembers.forEach(name => {
+    const mt = getMemberTags(name).filter(l => l !== label);
+    saveMemberTags(name, mt);
+  });
+  renderTagList();
+  renderAdminSoopCrews();
+  initSoop();
+}
+
+function renderTagList() {
+  const tags = getGlobalTags();
+  const el = document.getElementById('tag-list');
+  if (!el) return;
+  if (!tags.length) { el.innerHTML = '<span style="font-size:12px;color:var(--muted);">아직 태그가 없어요. 위에서 추가해보세요!</span>'; return; }
+  el.innerHTML = tags.map(t => `
+    <span class="global-tag-chip ${TAG_COLORS[t.color]||'tag-purple'}">
+      ${t.label}
+      <span class="del-tag" onclick="removeTag('${t.label.replace(/'/g,"\\'")}')">✕</span>
+    </span>`).join('');
+}
+
+/* ── 충동서버 참여 인원 관리 ── */
+function getSoopParticipants() { return JSON.parse(localStorage.getItem('yss_soop_participants') || '[]'); }
+function setSoopParticipants(arr) { localStorage.setItem('yss_soop_participants', JSON.stringify(arr)); }
+
+function updateSoopCount() {
+  const cnt = document.querySelectorAll('.as-member-card.selected').length;
+  const el = document.getElementById('soop-selected-count');
+  if (el) el.textContent = cnt + '명 선택됨';
+}
+
+function renderAdminSoopCrews() {
+  const container = document.getElementById('admin-soop-crew-list');
+  if (!container) return;
+  const participants = getSoopParticipants();
+
+  container.innerHTML = crews.map((c, ci) => {
+    const allM = [c.leader, ...c.members];
+    const selCount = allM.filter(m => participants.includes(m)).length;
+    return `
+    <div class="as-crew-wrap">
+      <div class="as-crew-header" id="ash-${ci}" onclick="toggleCrewPanel(${ci})">
+        <span class="as-crew-icon">${c.icon}</span>
+        <span class="as-crew-name">${c.name}</span>
+        <span class="as-crew-meta">${allM.length}명 전체 &nbsp;·&nbsp; <b style="color:var(--accent2)">${selCount}명 선택됨</b></span>
+        <span class="as-crew-arrow">›</span>
+      </div>
+      <div class="as-member-panel" id="asp-${ci}">
+        <p style="font-size:11px;color:var(--muted);margin-bottom:10px;">클릭해서 참여 인원을 선택/해제하세요</p>
+        <div class="as-member-grid">
+          ${allM.map(m => {
+            const info = memberInfo[m] || {};
+            const savedPhoto = photoStore[m];
+            const photoSrc = savedPhoto || info.photo || null;
+            const avatarHtml = photoSrc ? `<img src="${photoSrc}" alt="${m}">` : (info.emoji || '🎮');
+            const isLeader = m === c.leader;
+            const isSelected = participants.includes(m);
+            const safeId = m.replace(/[^a-zA-Z0-9가-힣]/g,'_');
+            return `<div class="as-member-card ${isSelected?'selected':''}" id="amc-${ci}-${safeId}" onclick="toggleSoopParticipant(${ci},'${m.replace(/'/g,"\'")}')">
+              <div class="as-card-avatar">${avatarHtml}</div>
+              <div class="as-card-name">${isLeader?'👑 ':''}${m}</div>
+              ${isSelected ? '<div style="font-size:9px;color:var(--accent2);font-weight:700;margin-top:2px;">✓ 참여</div>' : '<div style="font-size:9px;color:transparent;">-</div>'}
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  updateSoopCount();
+}
+
+function toggleCrewPanel(ci) {
+  const header = document.getElementById('ash-'+ci);
+  const panel = document.getElementById('asp-'+ci);
+  const isOpen = panel.classList.contains('open');
+  document.querySelectorAll('.as-member-panel').forEach(p => p.classList.remove('open'));
+  document.querySelectorAll('.as-crew-header').forEach(h => h.classList.remove('open'));
+  if (!isOpen) { panel.classList.add('open'); header.classList.add('open'); }
+}
+
+function toggleSoopParticipant(ci, name) {
+  const participants = getSoopParticipants();
+  const idx = participants.indexOf(name);
+  if (idx === -1) participants.push(name);
+  else participants.splice(idx, 1);
+  setSoopParticipants(participants);
+  renderAdminSoopCrews();
+  // 패널 유지
+  document.getElementById('asp-'+ci).classList.add('open');
+  document.getElementById('ash-'+ci).classList.add('open');
+}
+
+function saveSoopParticipants() {
+  initSoop();
+  showToast('✓ 참여 인원이 저장됐어요');
+}
+
+function selectAllSoop() {
+  const all = [];
+  crews.forEach(c => { all.push(c.leader); c.members.forEach(m => all.push(m)); });
+  setSoopParticipants(all);
+  renderAdminSoopCrews();
+}
+
+function deselectAllSoop() {
+  setSoopParticipants([]);
+  renderAdminSoopCrews();
+  initSoop();
+}
+
+function loadSoopCheckOverview() { renderAdminSoopCrews(); }
+
+function resetCrewSoop(crewName) {
+  if (!confirm(crewName + ' 체크를 초기화할까요?')) return;
+  localStorage.removeItem('soop_' + crewName);
+  initSoop();
+  renderAdminSoopCrews();
+  showToast('✓ ' + crewName + ' 체크가 초기화됐어요');
+}
+
+function resetSoopAll() {
+  setSoopParticipants([]);
+  initSoop();
+  renderAdminSoopCrews();
+  loadOverview();
+  showToast('✓ 초기화됐어요');
+}
+
+function resetSoopChecks() {
+  crews.forEach(c => localStorage.removeItem('soop_' + c.name));
+  initSoop();
+  renderAdminSoopCrews();
+  loadOverview();
+  showToast('✓ 충동서버 체크가 전부 초기화됐어요');
+}
+
+/* ── 비밀번호 변경 ── */
+function changePw() {
+  const cur = document.getElementById('pw-current').value;
+  const nw = document.getElementById('pw-new').value;
+  const cf = document.getElementById('pw-confirm').value;
+  const err = document.getElementById('pw-change-error');
+
+  if (cur !== getAdminPw()) { err.textContent = '현재 비밀번호가 틀렸어요'; return; }
+  if (nw.length < 4) { err.textContent = '비밀번호는 4자 이상이어야 해요'; return; }
+  if (nw !== cf) { err.textContent = '새 비밀번호가 일치하지 않아요'; return; }
+  localStorage.setItem(ADMIN_PW_KEY, nw);
+  err.textContent = '';
+  document.getElementById('pw-current').value = '';
+  document.getElementById('pw-new').value = '';
+  document.getElementById('pw-confirm').value = '';
+  showToast('✓ 비밀번호가 변경됐어요');
+}
+
+/* ── 초기 로드 ── */
+function loadAdminData() {
+  loadSiteInfo();
+  loadSchedule();
+  loadOverview();
+
+  // 저장된 멤버 정보 불러오기
+  const saved = JSON.parse(localStorage.getItem('yss_memberinfo') || '{}');
+  Object.entries(saved).forEach(([name, info]) => {
+    if (!memberInfo[name]) memberInfo[name] = { emoji: '🎮', platform: '숲(SOOP)' };
+    Object.assign(memberInfo[name], info);
+  });
+
+  // 크루 select 재구성 (삭제/이름변경 반영)
+  initCrewSelect();
+
+  // 저장된 설정 적용
+  const cfg = JSON.parse(localStorage.getItem(ADMIN_CFG_KEY) || '{}');
+  if (cfg.updatedate) document.querySelector('.update-dot').textContent = '업데이트 ' + cfg.updatedate;
+}
+
+// ESC로 관리자 창 닫기
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeAdmin(); closeModal(); } });
+// 페이지 로드 시 저장된 설정 복원
+function applyTitle(title) {
+  // 왼쪽 topbar
+  const tb = document.getElementById('topbar-title');
+  if (tb) tb.innerHTML = '🎮 ' + title;
+  // 가운데 hero
+  const hero = document.getElementById('hero-title-el');
+  if (hero) hero.textContent = title;
+  // 브라우저 탭 제목
+  document.title = '🎮 ' + title;
+}
+
+window.addEventListener('load', () => {
+  const cfg = JSON.parse(localStorage.getItem(ADMIN_CFG_KEY) || '{}');
+  if (cfg.updatedate) document.querySelector('.update-dot').textContent = '업데이트 ' + cfg.updatedate;
+  if (cfg.title) applyTitle(cfg.title);
+  const saved = JSON.parse(localStorage.getItem('yss_memberinfo') || '{}');
+  Object.entries(saved).forEach(([name, info]) => {
+    if (!memberInfo[name]) memberInfo[name] = { emoji: '🎮', platform: '숲(SOOP)' };
+    Object.assign(memberInfo[name], info);
+  });
+});
+
+</script>
+
+<!-- 저장 완료 토스트 -->
+<div class="admin-save-toast" id="saveToast">✓ 저장됐어요</div>
+
+<!-- 관리자 모달 -->
+<div class="admin-overlay" id="adminOverlay" onclick="adminOverlayClick(event)">
+  <div class="admin-panel" id="adminPanel">
+
+    <!-- 헤더 -->
+    <div class="admin-header">
+      <div class="admin-header-left">
+        <div class="admin-lock-icon">🔐</div>
+        <div>
+          <div class="admin-title">관리자 패널</div>
+          <div class="admin-sub">유연서 시트지 · 관리자 전용</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button class="admin-btn secondary" style="padding:4px 12px;font-size:12px;" onclick="logoutAdmin()">로그아웃</button>
+        <button class="admin-close" onclick="closeAdmin()">✕</button>
+      </div>
+    </div>
+
+    <!-- 비밀번호 화면 -->
+    <div id="adminLogin" class="admin-login">
+      <span class="admin-login-emoji">🔒</span>
+      <div class="admin-login-title">관리자 로그인</div>
+      <div class="admin-login-desc">관리자 비밀번호를 입력해주세요</div>
+      <div class="admin-pw-wrap">
+        <input type="password" id="adminPwInput" placeholder="••••" maxlength="20"
+          onkeydown="if(event.key==='Enter')checkAdminPw()">
+        <button class="admin-pw-btn" onclick="checkAdminPw()">확인</button>
+      </div>
+      <div class="admin-pw-error" id="adminPwError"></div>
+    </div>
+
+    <!-- 관리자 본문 (로그인 후 표시) -->
+    <div id="adminMain" style="display:none;flex-direction:column;flex:1;overflow:hidden;min-height:0;">
+      <div class="admin-tabs">
+        <button class="admin-tab active" onclick="switchAdminTab('tab-overview',this)">📊 현황</button>
+        <button class="admin-tab" onclick="switchAdminTab('tab-site',this)">🏠 사이트 정보</button>
+        <button class="admin-tab" onclick="switchAdminTab('tab-schedule',this)">📅 일정 관리</button>
+        <button class="admin-tab" onclick="switchAdminTab('tab-crews',this)">👥 크루 관리</button>
+        <button class="admin-tab" onclick="switchAdminTab('tab-soop',this)">⚡ 충동서버</button>
+        <button class="admin-tab" onclick="switchAdminTab('tab-pw',this)">🔑 비밀번호</button>
+      </div>
+      <div class="admin-body">
+
+        <!-- 현황 탭 -->
+        <div id="tab-overview" class="tab-content active">
+          <div class="admin-stat-strip">
+            <div class="admin-stat"><div class="av" id="ov-crews">9</div><div class="al">총 크루</div></div>
+            <div class="admin-stat"><div class="av" id="ov-members">132</div><div class="al">총 멤버</div></div>
+            <div class="admin-stat"><div class="av" id="ov-soop">0</div><div class="al">충동서버 체크</div></div>
+          </div>
+          <div class="admin-section">
+            <div class="admin-section-title">크루별 현황</div>
+            <div class="admin-crew-list" id="ov-crew-list"></div>
+          </div>
+          <div class="admin-section">
+            <div class="admin-section-title">빠른 작업</div>
+            <div class="admin-btn-row">
+              <button class="admin-btn secondary" onclick="switchAdminTab('tab-schedule',document.querySelectorAll('.admin-tab')[2])">📅 일정 수정하기</button>
+              <button class="admin-btn secondary" onclick="switchAdminTab('tab-soop',document.querySelectorAll('.admin-tab')[4])">⚡ 충동서버 관리</button>
+              <button class="admin-btn danger" onclick="if(confirm('충동서버 체크 기록을 전부 초기화할까요?'))resetSoopChecks()">🗑 충동서버 초기화</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 사이트 정보 탭 -->
+        <div id="tab-site" class="tab-content">
+          <div class="admin-notice">💡 변경 후 저장하면 페이지에 즉시 반영돼요</div>
+          <div class="admin-section">
+            <div class="admin-section-title">기본 정보</div>
+            <div class="admin-field"><label>사이트 제목</label><input id="cfg-title" type="text" value="유연서 시트지"></div>
+            <div class="admin-row">
+              <div class="admin-field"><label>제작자</label><input id="cfg-maker" type="text" value="유연서, 쪼니"></div>
+              <div class="admin-field"><label>제보 채널</label><input id="cfg-report" type="text" value="쪼니♡(kimjony)"></div>
+            </div>
+            <div class="admin-field"><label>업데이트 날짜</label><input id="cfg-updatedate" type="text" value="4월 1일 02:30"></div>
+          </div>
+          <div class="admin-section">
+            <div class="admin-section-title" style="display:flex;align-items:center;justify-content:space-between;">
+              <span>최근 업데이트 내용</span>
+              <button class="admin-btn secondary" style="padding:4px 12px;font-size:12px;" onclick="addUpdateItem()">+ 항목 추가</button>
+            </div>
+            <div id="update-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+          <div class="admin-btn-row">
+            <button class="admin-btn primary" onclick="saveSiteInfo()">저장하기</button>
+          </div>
+        </div>
+
+        <!-- 일정 관리 탭 -->
+        <div id="tab-schedule" class="tab-content">
+          <div class="admin-notice">💡 일정을 수정하면 1페이지 크루 일정 섹션에 반영돼요</div>
+          <div class="admin-section">
+            <div class="admin-section-title">일정 1</div>
+            <div class="admin-row">
+              <div class="admin-field"><label>이모지</label><input id="sch1-icon" type="text" value="🕹️" maxlength="4"></div>
+              <div class="admin-field"><label>날짜</label><input id="sch1-date" type="text" value="4월 1–6일"></div>
+            </div>
+            <div class="admin-field"><label>일정명</label><input id="sch1-name" type="text" value="RPG 충동 서버"></div>
+          </div>
+          <div class="admin-section">
+            <div class="admin-section-title">일정 2</div>
+            <div class="admin-row">
+              <div class="admin-field"><label>이모지</label><input id="sch2-icon" type="text" value="🖥️" maxlength="4"></div>
+              <div class="admin-field"><label>날짜</label><input id="sch2-date" type="text" value="4월 11–12일"></div>
+            </div>
+            <div class="admin-field"><label>일정명</label><input id="sch2-name" type="text" value="감컴 24시간"></div>
+          </div>
+          <div class="admin-section">
+            <div class="admin-section-title">일정 3</div>
+            <div class="admin-row">
+              <div class="admin-field"><label>이모지</label><input id="sch3-icon" type="text" value="⭐" maxlength="4"></div>
+              <div class="admin-field"><label>날짜</label><input id="sch3-date" type="text" value="4월 말"></div>
+            </div>
+            <div class="admin-field"><label>일정명</label><input id="sch3-name" type="text" value="로기다 배 스타 크루 대전"></div>
+          </div>
+          <div class="admin-btn-row">
+            <button class="admin-btn primary" onclick="saveSchedule()">저장하기</button>
+          </div>
+        </div>
+
+        <!-- 크루 관리 탭 -->
+        <div id="tab-crews" class="tab-content">
+          <!-- ── 크루 선택 ── -->
+          <div class="admin-section">
+            <div class="admin-section-title">크루 선택</div>
+            <div id="crew-card-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+
+          <!-- ── 크루 편집 영역 ── -->
+          <div id="crew-edit-area" style="display:none;">
+            <div class="admin-section">
+              <div class="admin-section-title" style="display:flex;align-items:center;justify-content:space-between;">
+                <span id="crew-edit-title">크루 정보 수정</span>
+                <button class="admin-btn secondary" style="padding:4px 10px;font-size:12px;" onclick="closeCrewEdit()">✕ 닫기</button>
+              </div>
+              <div class="member-edit-card">
+                <input type="file" id="crewLogoInput" class="avatar-file-input" accept="image/*" onchange="onCrewLogoUpload(event)">
+                <div style="display:flex;align-items:flex-end;gap:16px;margin-bottom:14px;">
+                  <div>
+                    <div style="font-size:12px;color:var(--muted);font-weight:500;margin-bottom:6px;">크루 로고</div>
+                    <div class="crew-logo-upload" id="crew-logo-preview" onclick="document.getElementById('crewLogoInput').click()" title="클릭해서 사진 업로드">
+                      <span class="clu-emoji" id="crew-logo-emoji">🎮</span>
+                      <span class="clu-hint">클릭해서<br>업로드</span>
+                    </div>
+                  </div>
+                  <div style="flex:1;display:flex;flex-direction:column;gap:10px;">
+                    <div class="admin-field" style="margin:0;">
+                      <label>크루명</label>
+                      <input id="edit-crew-name" type="text" placeholder="크루 이름">
+                    </div>
+                    <div class="admin-field" style="margin:0;">
+                      <label>크루 인원 수 (자동)</label>
+                      <input id="edit-crew-count" type="number" min="1" placeholder="인원 수" readonly style="opacity:0.6;cursor:not-allowed;">
+                    </div>
+                  </div>
+                </div>
+                <div class="mec-divider"></div>
+                <div style="margin-bottom:8px;">
+                  <div style="font-size:12px;color:var(--muted);font-weight:500;margin-bottom:6px;">크루 포스터 <span style="font-weight:400;opacity:0.7;">(개별 탭에서만 표시)</span></div>
+                  <input type="file" id="crewPosterInput" class="avatar-file-input" accept="image/*" onchange="onCrewPosterUpload(event)">
+                  <div id="crew-poster-preview-wrap">
+                    <div class="crew-poster-upload" onclick="document.getElementById('crewPosterInput').click()">
+                      📋 클릭해서 포스터 업로드
+                    </div>
+                  </div>
+                </div>
+                <div class="mec-btn-row">
+                  <button class="admin-btn primary" onclick="saveCrewInfo()">💾 크루 정보 저장</button>
+                  <button class="admin-btn secondary" onclick="resetCrewPoster()">🗑 포스터 초기화</button>
+                  <button class="admin-btn danger" onclick="resetCrewLogo()">🗑 로고 초기화</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 업적 관리 -->
+            <div class="admin-section" id="achv-section" style="display:none;">
+              <div class="admin-section-title" style="display:flex;align-items:center;justify-content:space-between;">
+                <span>🏅 크루 업적</span>
+                <button class="admin-btn secondary" style="padding:4px 12px;font-size:12px;" onclick="addAchvItem()">+ 추가</button>
+              </div>
+              <div id="achv-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;"></div>
+              <div class="admin-btn-row">
+                <button class="admin-btn primary" onclick="saveAchvs()">💾 업적 저장</button>
+              </div>
+            </div>
+            <!-- ── 멤버 카드 목록 ── -->
+            <div class="admin-section">
+              <div class="admin-section-title">멤버 클릭 시 수정</div>
+              <div id="crew-member-cards" style="display:flex;flex-wrap:wrap;gap:10px;"></div>
+            </div>
+          </div>
+
+          <!-- ── 멤버 편집 영역 ── -->
+          <div id="member-edit-area" style="display:none;">
+            <div class="admin-section">
+              <div class="admin-section-title" style="display:flex;align-items:center;justify-content:space-between;">
+                <span id="member-edit-title">멤버 정보 수정</span>
+                <button class="admin-btn secondary" style="padding:4px 10px;font-size:12px;" onclick="closeMemberEdit()">← 크루로 돌아가기</button>
+              </div>
+              <div class="member-edit-card">
+                <input type="file" id="adminAvatarInput" class="avatar-file-input" accept="image/*" onchange="onAdminAvatarUpload(event)">
+                <div class="mec-header" id="mec-header">
+                  <div class="mec-avatar" id="mec-avatar" onclick="document.getElementById('adminAvatarInput').click()" style="cursor:pointer;" title="클릭해서 사진 변경"></div>
+                  <div class="mec-info">
+                    <div class="mec-name" id="mec-name-display"></div>
+                    <div class="mec-crew" id="mec-crew-display"></div>
+                  </div>
+                </div>
+                <div class="mec-divider"></div>
+                <div class="admin-row" style="grid-template-columns:1fr 1fr 1fr;">
+                  <div class="admin-field">
+                    <label>닉네임 수정</label>
+                    <input id="edit-name" type="text" placeholder="새 닉네임 입력">
+                  </div>
+                  <div class="admin-field">
+                    <label>숲(SOOP) 채널명</label>
+                    <input id="edit-soop" type="text" placeholder="채널명 입력">
+                  </div>
+                  <div class="admin-field">
+                    <label>유튜브 채널명</label>
+                    <input id="edit-youtube" type="text" placeholder="채널명 입력">
+                  </div>
+                </div>
+                <div class="admin-row">
+                  <div class="admin-field">
+                    <label>한 줄 소개</label>
+                    <input id="edit-desc" type="text" placeholder="한 줄 소개 입력">
+                  </div>
+                  <div class="admin-field">
+                    <label>X (@ 포함)</label>
+                    <input id="edit-twitter" type="text" placeholder="@handle">
+                  </div>
+                </div>
+                <div class="mec-divider"></div>
+                <div class="mec-btn-row">
+                  <button class="admin-btn primary" onclick="saveMemberInfo()">💾 저장</button>
+                  <button class="admin-btn secondary" onclick="document.getElementById('adminAvatarInput').click()">📷 사진 변경</button>
+                  <button class="admin-btn danger" onclick="resetMemberPhoto()">🗑 사진 초기화</button>
+                  <button class="admin-btn danger" style="margin-left:auto;" onclick="deleteMember()">🗑 이 멤버 삭제</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- hidden selects for JS compatibility -->
+          <select id="crew-select" style="display:none;" onchange="loadCrewMembers()"></select>
+          <select id="member-select" style="display:none;" onchange="loadMemberInfo()"></select>
+        </div>
+
+        <!-- 충동서버 탭 -->
+        <div id="tab-soop" class="tab-content">
+          <div class="admin-notice">💡 크루를 클릭해서 펼친 뒤, 충동서버에 참여할 인원을 선택하세요. 선택된 인원만 충동서버 탭에 표시돼요.</div>
+
+          <!-- 서버 기본 정보 -->
+          <div class="admin-section">
+            <div class="admin-section-title">서버 기본 정보</div>
+            <div class="admin-field"><label>서버 제목</label><input id="soop-title" type="text" value="RPG 충동 서버"></div>
+            <div class="admin-row">
+              <div class="admin-field"><label>시작일</label><input id="soop-start" type="text" value="2025년 4월 1일"></div>
+              <div class="admin-field"><label>종료일</label><input id="soop-end" type="text" value="2025년 4월 6일"></div>
+            </div>
+            <div class="admin-field"><label>한 줄 소개</label><input id="soop-desc" type="text" value="크루원들이 함께하는 충동적인 RPG 모험 · 4월 1일 ~ 6일"></div>
+            <div class="admin-btn-row">
+              <button class="admin-btn primary" onclick="saveSoopInfo()">저장하기</button>
+            </div>
+          </div>
+
+          <!-- 참여 인원 선택 -->
+          <div class="admin-section">
+            <div class="admin-section-title" style="display:flex;align-items:center;justify-content:space-between;">
+              <span>참여 인원 선택 + 딱지 배정</span>
+              <span id="soop-selected-count" style="font-size:11px;color:var(--accent2);font-weight:600;letter-spacing:0;">0명 선택됨</span>
+            </div>
+            <div id="admin-soop-crew-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
+
+          <div class="admin-btn-row" style="margin-top:4px;">
+            <button class="admin-btn primary" onclick="saveSoopParticipants()">✓ 참여 인원 저장</button>
+            <button class="admin-btn secondary" onclick="selectAllSoop()">전체 선택</button>
+            <button class="admin-btn secondary" onclick="deselectAllSoop()">전체 해제</button>
+            <button class="admin-btn danger" onclick="if(confirm('초기화할까요?'))resetSoopAll()">🗑 초기화</button>
+          </div>
+        </div>
+
+        <!-- 비밀번호 탭 -->
+        <div id="tab-pw" class="tab-content">
+          <div class="admin-notice">💡 비밀번호를 변경하면 이 브라우저에 저장돼요. 기본 비밀번호는 <b>admin1234</b>예요.</div>
+          <div class="admin-section">
+            <div class="admin-section-title">비밀번호 변경</div>
+            <div class="admin-field"><label>현재 비밀번호</label><input id="pw-current" type="password" placeholder="현재 비밀번호"></div>
+            <div class="admin-field"><label>새 비밀번호</label><input id="pw-new" type="password" placeholder="새 비밀번호"></div>
+            <div class="admin-field"><label>새 비밀번호 확인</label><input id="pw-confirm" type="password" placeholder="다시 입력"></div>
+            <div class="admin-pw-error" id="pw-change-error"></div>
+            <div class="admin-btn-row">
+              <button class="admin-btn primary" onclick="changePw()">비밀번호 변경</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- 뱃지 피커 팝업 -->
+<div id="badgePickerOverlay" style="display:none;position:fixed;inset:0;z-index:3000;background:rgba(46,36,96,0.4);backdrop-filter:blur(6px);align-items:center;justify-content:center;" onclick="if(event.target===this)closeBadgePicker()">
+  <div style="background:var(--card);border-radius:20px;padding:1.4rem;width:100%;max-width:340px;box-shadow:0 20px 50px rgba(90,79,207,0.22);">
+    <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:1rem;" id="badge-picker-name">딱지 선택</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1rem;">
+      <button class="badge-pick-btn" data-badge="intern" onclick="applyBadge('intern')" style="color:#854f0b;background:#faeeda;border-color:#fac775;">🐣 인턴</button>
+      <button class="badge-pick-btn" data-badge="newbie" onclick="applyBadge('newbie')" style="color:#3b6d11;background:#eaf3de;border-color:#97c459;">🌱 뉴비</button>
+      <button class="badge-pick-btn" data-badge="pro" onclick="applyBadge('pro')" style="color:#5a4fcf;background:#eeedfe;border-color:#afa9ec;">⭐ 프로</button>
+      <button class="badge-pick-btn" data-badge="legend" onclick="applyBadge('legend')" style="color:#854f0b;background:#fff3cd;border-color:#ffc107;">👑 레전드</button>
+      <button class="badge-pick-btn" data-badge="streamer" onclick="applyBadge('streamer')" style="color:#185fa5;background:#e6f1fb;border-color:#85b7eb;">📡 스트리머</button>
+      <button class="badge-pick-btn" data-badge="sub" onclick="applyBadge('sub')" style="color:#5f5e5a;background:#f1efe8;border-color:#b4b2a9;">🎮 서브</button>
+      <button class="badge-pick-btn" data-badge="guest" onclick="applyBadge('guest')" style="color:#993556;background:#fbeaf0;border-color:#ed93b1;">🎟️ 게스트</button>
+      <button class="badge-pick-btn" data-badge="vip" onclick="applyBadge('vip')" style="color:#5a4fcf;background:#ede8ff;border-color:#7f77dd;">💎 VIP</button>
+      <button class="badge-none-btn" data-badge="" onclick="applyBadge('')">❌ 딱지 없음</button>
+    </div>
+    <button onclick="closeBadgePicker()" style="width:100%;padding:9px;border-radius:10px;border:1px solid var(--border2);background:transparent;font-family:inherit;font-size:13px;color:var(--muted);cursor:pointer;">닫기</button>
+  </div>
+</div>
+
+<footer style="text-align:center;padding:2rem 1rem 1.5rem;font-size:13px;color:var(--muted);border-top:1px solid var(--border);margin-top:2rem;">
+  홈페이지 제작자 : 성여올
+</footer>
+</body>
+</html>
